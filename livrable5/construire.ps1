@@ -54,5 +54,14 @@ $pages = ([regex]::Matches([IO.File]::ReadAllText("$p\$nom.pdf", [Text.Encoding]
 $zip = "$p\$nom.zip"
 Remove-Item $zip -ErrorAction SilentlyContinue
 $elements = "$nom.pdf", "src", "test", "donnees", "lib", "captures", "lancer.ps1", "tester.ps1", "pom.xml", "LISEZMOI.md", ".gitignore", ".git"
-Compress-Archive -Path ($elements | ForEach-Object { Join-Path $p $_ }) -DestinationPath $zip
+$zz = [System.IO.Compression.ZipFile]::Open($zip, 'Create')
+foreach ($el in $elements) {
+  $full = Join-Path $p $el
+  if (Test-Path $full -PathType Container) {
+    Get-ChildItem $full -Recurse -File -Force | ForEach-Object {
+      $rel = $_.FullName.Substring($p.Length + 1).Replace('\', '/')
+      [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zz, $_.FullName, $rel, 'Optimal') | Out-Null }
+  } else { [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zz, $full, $el, 'Optimal') | Out-Null }
+}
+$zz.Dispose()
 "ok : $out ; $zip"

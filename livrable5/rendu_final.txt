@@ -6,7 +6,7 @@ Ce rendu livre le **programme Java complet** (console, MVC), les **jeux de donn�
 # 1. Le programme livré
 ## 1.1 Organisation
 Le code suit la conception du rendu 3 : cinq packages, le modèle ne dépend d'aucun autre (figure 1). Le graphe est stocké en **listes de successeurs et de prédécesseurs** ; une fermeture n'oblige jamais à recopier le graphe, les algorithmes testent un filtre sur chaque arc.
-!IMG diagrammes/fig_packages.png|14|Figure 1 – Architecture en packages (MVC), inchangée depuis le rendu 3.
+!IMG diagrammes/fig_packages.png|12.5|Figure 1 – Architecture en packages (MVC), inchangée depuis le rendu 3.
 || 34,14,26,26
 | Fonctionnalité | Acteur | Algorithme | Classe principale
 | Rechercher un itinéraire (critère, préférences) | usager | Dijkstra avec tas (P1, P2) | Dijkstra
@@ -19,7 +19,7 @@ Le code suit la conception du rendu 3 : cinq packages, le modèle ne dépend d'a
 | Goulots (F20), simulation (F21) | gestionnaire | Edmonds-Karp, coupe minimale (P7) | FlotMaximal, AnalyseCapacite
 | Charger, sauvegarder un domaine | gestionnaire | lecture en deux passes | ChargeurDomaine, SauvegardeDomaine
 ## 1.2 Qualité du code
-- **Javadoc** sur toutes les classes et méthodes publiques ; elle se génère sans aucune erreur ni alerte.
+- **Javadoc** sur toutes les classes et méthodes publiques ; elle se génère sans erreur (outil javadoc).
 - **Exceptions** : `FichierInvalideException` (format) et `DonneesIncoherentesException` (cohérence) listent chaque erreur avec sa ligne ; un fichier introuvable ou refusé laisse le domaine précédent actif. Une saisie invalide est expliquée et la question reposée.
 - **Lancement** : `lancer.ps1` (programme), `tester.ps1` (tests) ; le `pom.xml` permet d'ouvrir le projet dans IntelliJ.
 ## 1.3 Écarts avec la conception
