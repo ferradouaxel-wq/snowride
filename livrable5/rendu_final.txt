@@ -1,0 +1,164 @@
+!KICKER THÉORIE DES GRAPHES · PROJET SNOWRIDE · ING2
+!TITLE SnowRide – Rendu final : programme, tests et bilan
+!EQUIPE Équipe : Ferradou Axel · Bourdin Rudy · Luigi Jean — groupe de TD 8 · rendu du 12/12/2026
+Ce rendu livre le **programme Java complet** (console, MVC), les **jeux de données** D1 à D6, les **résultats des tests** et le **bilan** du projet. Les 62 tests du plan de tests (rendu 4) sont automatisés avec JUnit 5 : **62 sur 62 réussis**. Le code, les données et l'historique sont dans le dépôt Git joint.
+
+# 1. Le programme livré
+## 1.1 Organisation
+Le code suit la conception du rendu 3 : cinq packages, le modèle ne dépend d'aucun autre (figure 1). Le graphe est stocké en **listes de successeurs et de prédécesseurs** ; une fermeture n'oblige jamais à recopier le graphe, les algorithmes testent un filtre sur chaque arc.
+!IMG diagrammes/fig_packages.png|14|Figure 1 – Architecture en packages (MVC), inchangée depuis le rendu 3.
+|| 34,14,26,26
+| Fonctionnalité | Acteur | Algorithme | Classe principale
+| Rechercher un itinéraire (critère, préférences) | usager | Dijkstra avec tas (P1, P2) | Dijkstra
+| Proposer un parcours de glisse | usager | Profondeur bornée avec élagage (P3) | RechercheParcours
+| Trouver le service le plus proche | usager | Dijkstra multi-cibles (P5) | Dijkstra
+| Comparer durée et difficulté | usager | ε-contrainte (P6) | Multicritere
+| Consulter le domaine | usager | – | SessionUsager
+| Ouvrir ou fermer un élément | gestionnaire | filtre G_ouv | DomaineSkiable
+| Accessibilité, arcs critiques | gestionnaire | BFS (P4) | ParcoursLargeur
+| Goulots (F20), simulation (F21) | gestionnaire | Edmonds-Karp, coupe minimale (P7) | FlotMaximal, AnalyseCapacite
+| Charger, sauvegarder un domaine | gestionnaire | lecture en deux passes | ChargeurDomaine, SauvegardeDomaine
+## 1.2 Qualité du code
+- **Javadoc** sur toutes les classes et méthodes publiques ; elle se génère sans aucune erreur ni alerte.
+- **Exceptions** : `FichierInvalideException` (format) et `DonneesIncoherentesException` (cohérence) listent chaque erreur avec sa ligne ; un fichier introuvable ou refusé laisse le domaine précédent actif. Une saisie invalide est expliquée et la question reposée.
+- **Lancement** : `lancer.ps1` (programme), `tester.ps1` (tests) ; le `pom.xml` permet d'ouvrir le projet dans IntelliJ.
+## 1.3 Écarts avec la conception
+- **Martins** n'est pas codé : la difficulté d'un chemin ne prend que 4 valeurs, l'ε-contrainte (un Dijkstra par niveau) donne déjà tout le front de Pareto.
+- **Ajouts** : `SelecteurPoint` (recherche d'un point par son nom, avec propositions en cas de faute de frappe) et `Modification` (augmenter, remplacer, doubler une remontée).
+- **Format** : une ligne TRONCON accepte un 7e champ facultatif (état), pour qu'un tronçon fermé le reste après une sauvegarde.
+
+# 2. Résultats des tests
+Chaque test du plan est une méthode JUnit qui compare le résultat obtenu au résultat attendu. Les tests fonctionnels envoient une suite de saisies au vrai programme (vue console) ; leurs sorties, enregistrées dans `captures/`, donnent les figures de cette section. Domaine D1 et skieur intermédiaire sauf mention contraire.
+!IMG livrable5/images/cap_junit.png|11|Figure 2 – Exécution des tests (début et bilan) : 62 tests, 62 réussis, en moins d'une seconde.
+## 2.1 Tests unitaires, chargement et algorithmes
+|| 8,40,26,26
+| ID | Objectif | Attendu | Obtenu
+| U1 | Durée du tronçon T4 (900 m, noire) | 5,4 min ; expert 3,6 min | 5,4 ; 3,6 ✓
+| U2 | Durée de R1 (trajet + attente) | 13 min | 13 ✓
+| U3 | Durée à pied L1 (150 m) | 3 min | 3 ✓
+| U4 | Piste Le Pic fermée | T5, T6 non praticables ; L1 oui | conforme ✓
+| U5 | Capacité R1 ; T4 ; R1 fermée | 2000 ; infinie ; 0 | conforme ✓
+| U6 | Multigraphe : succ(D) | T4 et T5, distincts | conforme ✓
+| U7 | Filtre : niveau max rouge, téléski exclu | T4 et R3 refusés, T5 accepté | conforme ✓
+| U8 | Totaux de T4 T6 T3 | 23,0 min ; 5 600 m ; 1 150 m ; 0 | conforme ✓
+| U9 | Mot de passe admin / gestion, puis autre | vrai, puis faux | conforme ✓
+| U10 | Fermer R1 sur une copie | original inchangé | conforme ✓
+| CH1 | D1 | 6 points, 12 arcs, 3 remontées | conforme ✓
+| CH2 | D2 (erreurs de format) | refus, lignes 7, 9, 11, 13, 15, 17 | conforme ✓
+| CH3 | D3 (incohérences) | refus, 7 incohérences | 7 ✓
+| CH4 | D4 (non connexe) | 2 avertissements | conforme ✓
+| CH5 | D5 | 8 points, 7 remontées | conforme ✓
+| CH6 | D6 Le Lioran | 119 points, 19 remontées | conforme ✓
+| CH7 | Téléski sans débit | 900 (par défaut) | 900 ✓
+| CH8 | Fichier absent | exception, rien chargé | NoSuchFileException ✓
+| CH9 | Sauvegarder D1 (R2 fermée), recharger | identique, R2 fermée | identique ✓
+| AL1 | P1 D → A | T4 T6 T3, 23,0 min | identique ✓
+| AL2 | P1 A → D | R1 R2, 26,0 min | identique ✓
+| AL3 | P2 D → A, niveau max rouge | T5 T6 T3, 23,6 min | identique ✓
+| AL4 | P2 D → A, niveau max bleu | aucun itinéraire | aucun ✓
+| AL5 | B → B | vide, 0 min | vide, 0 ✓
+| AL6 | P4 Desc(A), R2 fermée | {A, B, C, E, F} | identique ✓
+| AL7 | P4 arcs critiques depuis A | R1, T1, R2 | identique ✓
+| AL8 | P5 poste de secours depuis E | A, 17,6 min | identique ✓
+| AL9 | P2 moins de remontées E → D | T6 R2, 19,9 min | identique ✓
+| AL10 | P3 depuis B, retour, 45 min | R2 T4 T7 R3 T6 ; 38,8 min ; 3 pistes ; 820 m | identique ✓
+| AL11 | P6 front de Pareto D → A | (23,0, noire) et (23,6, rouge) | identique ✓
+## 2.2 État du domaine, capacité et intégration
+|| 8,40,26,26
+| ID | Objectif | Attendu | Obtenu
+| EM1 | T4 fermé ; D → A | T5 T6 T3, 23,6 min | identique ✓
+| EM2 | Le Pic fermée ; D → A | T4 T7 L2 T3, 23,6 min | identique ✓
+| EM3 | R2 fermée ; A → D | aucun itinéraire | aucun ✓
+| EM4 | R2 rouverte ; A → D | R1 R2, 26,0 min | identique ✓
+| EM5 | Poste de A fermé ; depuis E | D, 19,9 min | identique ✓
+| EM6 | R1 fermée : flot vers le Grand Pic | 0 | 0 ✓
+| CA1 | D1 vers le Grand Pic | 2000 ; goulot R1 | identique ✓
+| CA2 | D1, R1 remplacée à 3000 | 2400 ; goulots R2, R3 | identique ✓
+| CA3 | D1, R2 doublée | 2000 ; goulot R1 | identique ✓
+| CA4 | D5 vers le col | 2000 ; goulots RE, RF | identique ✓
+| CA5 | D5, RD remplacée, RF doublée | 2800 | 2800 ✓
+| CA6 | D6 vers les crêtes | 2800 ; goulots R7, R15 | identique ✓
+| I1 | Fichier → graphe → algorithme | T4 T6 T3, 23,0 min | identique ✓
+| I2 | Vue de test sans console (MVC) | la vue reçoit T4 T6 T3 | identique ✓
+| I3 | Gestionnaire ferme T4, puis usager D → A | T5 T6 T3 sans redémarrer | identique ✓
+| I4 | Charger D1 puis D6 | recherches sur D6 | conforme ✓
+## 2.3 Tests fonctionnels et cas limites
+|| 8,40,26,26
+| ID | Objectif | Attendu | Obtenu
+| F1 | Itinéraire depuis la borne A vers « sommet » | étapes R1 R2, 26,0 min | conforme ✓ (fig. 3)
+| F2 | Parcours depuis B, retour, 45 min | parcours de AL10 | conforme ✓ (fig. 4)
+| F3 | Fermer la piste Le Pic | confirmation, état enregistré | conforme ✓
+| F4 | Accessibilité, R1 fermée (simulation) | Les Loges, Grand Pic inaccessibles | conforme ✓ (fig. 6)
+| F5 | Charger D2 | refus, domaine précédent actif | conforme ✓ (fig. 7)
+| F6 | 3 mots de passe faux | retour à l'accueil | conforme ✓ (fig. 10)
+| F7 | Goulots de D6, R7 remplacé | R7, R15 ; 4400 vers les crêtes | conforme ✓ (fig. 8, 9)
+| CL1 | D4 : A → G | aucun itinéraire, avec la cause | « points pas reliés » ✓
+| CL2 | Point « Sommett » | proposition « Sommet du Grand Pic » | conforme ✓ (fig. 5)
+| CL3 | « abc » puis 99 dans un menu | message, question reposée | conforme ✓ (fig. 10)
+| CL4 | Parcours depuis B, 5 min au plus | message et parcours approchant | 18,9 min proposé ✓ (fig. 11)
+| CL5 | D4 : départ H (isolé) | impossible de partir | conforme ✓
+| CL6 | Fermer R2 déjà fermée | aucun changement | conforme ✓
+| CL7 | Domaine vide | avertissement, programme utilisable | conforme ✓
+**Interprétation.** Aucun écart sur les valeurs : le programme retrouve les calculs à la main des livrables 2 et 3 et les résultats du prototype. Deux tests ont été adaptés au domaine : D1 n'a pas de borne en D, donc I3 ouvre la session usager sur une borne placée en D ; en F1, un seul point contient « sommet », il est donc choisi directement (la liste de choix apparaît quand plusieurs points correspondent, ou en cas de faute, figure 5).
+!IMG livrable5/images/cap_F1.png|13|Figure 3 – F1 : un usager à la borne du pied des pistes cherche le sommet. Saisies en vert.
+!IMG livrable5/images/cap_F2.png|14.5|Figure 4 – F2 : parcours de glisse de 45 minutes au plus, avec retour aux Loges.
+!IMG livrable5/images/cap_CL2.png|14.5|Figure 5 – CL2 : faute de frappe sur le nom du point, le programme propose le bon point.
+!IMG livrable5/images/cap_F4.png|14.5|Figure 6 – F4 : fermeture simulée de R1 ; le domaine réel n'est pas modifié.
+!IMG livrable5/images/cap_F5.png|13|Figure 7 – F5 : le fichier D2 est refusé, chaque erreur avec sa ligne ; D1 reste actif.
+!IMG livrable5/images/cap_F7a.png|14|Figure 8 – F7 (F20) : goulots du Lioran et indicateurs I1 à I3 par remontée.
+!IMG livrable5/images/cap_F7b.png|13|Figure 9 – F7 (F21) : remplacer le téléphérique R7 porte l'accès aux crêtes de 2 800 à 4 400 skieurs/h.
+!IMG livrable5/images/cap_F6.png|10|Figure 10 – F6 et CL3 : trois mots de passe faux, puis saisies invalides dans le menu d'accueil.
+!IMG livrable5/images/cap_CL4.png|14.5|Figure 11 – CL4 : aucun parcours de 5 minutes, le plus court possible est proposé.
+
+# 3. Historique Git
+Le dépôt contient le code, les données, les tests et les livrables. Le premier commit reprend le travail des rendus 1 à 4 ; les suivants suivent la construction du programme, package par package.
+!GITLOG
+
+# 4. Répartition réelle des tâches
+|| 16,56,28
+| Semaine du | Tâche | Responsable
+| 23/11 | Rendu 3 ; modèle et classe Graphe | Rudy
+| 23/11 | Chargeurs, exceptions, jeux de données D1 à D5 | Jean
+| 23/11 | Prototype capacité (flot maximal), section 6 du rendu 3 | Axel
+| 30/11 | Algorithmes P1 à P5 | Rudy
+| 30/11 | Menus console (vue, contrôleur) ; plan de tests (rendu 4) | Axel
+| 30/11 | Intégration de F20 et F21 ; domaine réel D6 | Jean
+| 07/12 | Extension multicritère P6 | Rudy et Jean
+| 07/12 | Tests, captures, analyse critique, rapport final | Tous
+
+# 5. Analyse critique et améliorations
+**Ce qui fonctionne bien.**
+- Le choix des listes d'adjacence avec un filtre rend les fermetures immédiates : aucune copie du graphe, chaque recherche en O((n + m) log n).
+- Le modèle a absorbé le besoin « capacité » sans être refait : un débit par remontée, et doubler une remontée revient à ajouter un arc parallèle.
+- Les 62 tests automatiques et le domaine réel D6 (119 points) donnent confiance dans les résultats ; toute l'analyse des goulots de D6 prend environ 0,1 s.
+**Limites.**
+- **Parcours de glisse (P3)** : problème NP-difficile ; la recherche s'arrête après 3 millions d'étapes et garde le meilleur parcours trouvé. Le critère (pistes différentes, puis dénivelé) est un choix de notre part.
+- **Durées** : vitesse moyenne par couleur et attente fixe par type de remontée, sans tenir compte de l'affluence ni de la météo.
+- **Capacité** : pistes supposées sans limite (Q22), demande des skieurs inconnue, flot calculé sur une heure moyenne ; la coupe minimale n'est pas toujours unique.
+- **Données de D6** : 5 débits sur 19 sont des valeurs par défaut, dont celui du télésiège de la Combe (goulot) ; les durées de trajet sont estimées.
+- **Interface** en console seulement ; l'affichage des accents dépend de la page de codes du terminal Windows.
+- **Historique Git** créé tard (08/12) : le travail des rendus 1 à 4 tient dans un seul commit.
+**Améliorations possibles.**
+- Files d'attente (modèle M/M/c) et flot dynamique sur la journée, à partir des passages réels aux remontées.
+- Capacité des pistes selon leur largeur et leur niveau.
+- Interface graphique avec la carte du domaine : grâce au MVC, seule la vue serait à écrire.
+- Algorithme de Martins pour plus de deux critères (durée, difficulté, nombre de remontées).
+- Mise à jour en temps réel de l'état des remontées depuis le système de la station.
+
+# 6. Sources et intelligence artificielle
+- [1] Cours de théorie des graphes (J. Palasi) : chapitres 2 et 4.
+- [2] E. W. Dijkstra, « A note on two problems in connexion with graphs », Numerische Mathematik, 1, 1959.
+- [3] T. H. Cormen et al., Introduction to Algorithms, 3e éd., MIT Press, 2009 (BFS, Dijkstra, flots).
+- [4] L. R. Ford, D. R. Fulkerson, « Maximal flow through a network », Canadian Journal of Mathematics, 8, 1956.
+- [5] J. Edmonds, R. M. Karp, Journal of the ACM, 19(2), 1972 (Edmonds-Karp).
+- [6] B. L. Golden, L. Levy, R. Vohra, « The orienteering problem », Naval Research Logistics, 34(3), 1987.
+- [7] © contributeurs OpenStreetMap (licence ODbL) et modèle de terrain EU-DEM (Copernicus), pour le domaine D6.
+- [8] JUnit 5 (junit.org), framework de tests.
+**IA utilisée : Claude (Anthropic), dans l'application Claude Code.** Elle a servi à vérifier nos rendus par rapport au sujet, à raccourcir les documents, à écrire le prototype, les outils d'import OpenStreetMap, le code Java et les tests, et à mettre en page les rendus. Les résultats sont contrôlés par les tests automatiques et par les calculs à la main des livrables 2 et 3. Principaux prompts :
+|| 18,82
+| Rendu | Prompt (extrait)
+| 2 | « Est-ce qu'il correspond bien à ce qui est demandé ? » ; « Corrige le rendu 2 » ; « Je veux un truc concis »
+| 2 | « Il faut rajouter dans le diagramme de classes une classe Service, reliée à Point »
+| 3 | « On passe au rendu 3, mais regarde, il y a un imprévu : ma prof nous a envoyé un mail » (capacité des remontées)
+| 4 | « Fais le rendu 4, applique-toi, et pareil je veux un rendu concis » ; « Il n'y a pas de code à avoir pour les tests ? »
+| Final | « Fais-moi le rendu final »

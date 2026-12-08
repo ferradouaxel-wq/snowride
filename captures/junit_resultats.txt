@@ -1,0 +1,88 @@
+╷
+├─ JUnit Platform Suite ✔
+├─ JUnit Jupiter ✔
+│  ├─ CapaciteTest ✔
+│  │  ├─ CA - Indicateurs D1 : R1 a I1 = 2 et I3 = +900 ; R2 et R3 ont I3 = 0 ✔
+│  │  ├─ CA1 - D1 vers le Grand Pic : 2000 skieurs/h, goulot R1 ✔
+│  │  ├─ CA2 - D1, R1 remplacée (3000) : 2400 vers le Grand Pic, nouveaux goulots R2 et R... ✔
+│  │  ├─ CA3 - D1, R2 doublée : toujours 2000, goulot R1 (doubler R2 ne sert à rien) ✔
+│  │  ├─ CA4 - D5 vers le col : 2000, goulots RE et RF ✔
+│  │  ├─ CA5 - D5, RD remplacée et RF doublée : 2800 vers le col (goulots successifs) ✔
+│  │  └─ CA6 - D6 Le Lioran vers les crêtes : 2800, goulots R7 et R15 ✔
+│  ├─ ChargementTest ✔
+│  │  ├─ CH1 - D1 accepté : 6 points, 12 arcs, 3 remontées, aucun avertissement ✔
+│  │  ├─ CH2 - D2 refusé pour erreurs de format, aux lignes 7, 9, 11, 13, 15, 17 ✔
+│  │  ├─ CH3 - D3 refusé avec 7 incohérences listées ✔
+│  │  ├─ CH4 - D4 accepté avec 2 avertissements (plusieurs morceaux, point isolé H) ✔
+│  │  ├─ CH5 - D5 accepté : 8 points, 7 remontées ✔
+│  │  ├─ CH6 - D6 Le Lioran accepté : 119 points, 19 remontées ✔
+│  │  ├─ CH7 - Débit absent : débit par défaut du type (téléski : 900) ✔
+│  │  ├─ CH8 - Fichier introuvable : NoSuchFileException, rien n'est chargé ✔
+│  │  ├─ CH9 - Sauvegarde puis rechargement de D1 avec R2 fermée : domaine identique, R2 ... ✔
+│  │  └─ CL7 - Domaine vide (seule la ligne DOMAINE) : accepté avec un avertissement ✔
+│  ├─ ModeleTest ✔
+│  │  ├─ U1 - Durée d'un tronçon : T4 (900 m, noire) = 5,4 min (intermédiaire), 3,6 min (... ✔
+│  │  ├─ U2 - Durée d'une remontée : R1 = 8 min + 5 min d'attente = 13 min ✔
+│  │  ├─ U3 - Durée à pied : L1 (150 m à 3 km/h) = 3 min ✔
+│  │  ├─ U4 - Praticabilité : piste Le Pic fermée => T5 et T6 non praticables ; L1 toujou... ✔
+│  │  ├─ U5 - Capacité : R1 = 2000 ; T4 = infinie ; R1 fermée = 0 ✔
+│  │  ├─ U6 - Multigraphe : succ(D) contient T4 et T5, deux arcs distincts de D vers E ✔
+│  │  ├─ U7 - Filtre des critères : niveau max rouge => T4 refusé, T5 accepté ; téléski e... ✔
+│  │  ├─ U8 - Totaux d'un chemin T4 T6 T3 : 23,0 min ; 5 600 m ; 1 150 m de dénivelé ; 0 ... ✔
+│  │  ├─ U9 - Mot de passe : admin / gestion => vrai ; admin / autre => faux ✔
+│  │  └─ U10 - Copie de travail : fermer R1 sur la copie laisse le domaine d'origine inch... ✔
+│  ├─ AlgorithmesTest ✔
+│  │  ├─ AL1 - P1 plus rapide D -> A : T4 T6 T3, 23,0 min ✔
+│  │  ├─ AL2 - P1 plus rapide A -> D : R1 R2, 26,0 min ✔
+│  │  ├─ AL3 - P2 niveau maximal rouge, D -> A : T5 T6 T3, 23,6 min ✔
+│  │  ├─ AL4 - P2 niveau maximal bleu, D -> A : aucun itinéraire ✔
+│  │  ├─ AL5 - Départ = arrivée (B -> B) : itinéraire vide, 0 min ✔
+│  │  ├─ AL6 - P4 Desc(A) avec R2 fermée : {A, B, C, E, F} ✔
+│  │  ├─ AL7 - P4 arcs critiques depuis A : R1, T1, R2 ✔
+│  │  ├─ AL8 - P5 poste de secours le plus proche de E (postes en A et D) : A, 17,6 min ✔
+│  │  ├─ AL9 - P2 moins de remontées E -> D : T6 R2, 19,9 min (égalité à 1 remontée, la d... ✔
+│  │  ├─ AL10 - P3 parcours depuis B, retour, 45 min au plus : R2 T4 T7 R3 T6, 38,8 min, ... ✔
+│  │  └─ AL11 - P6 front de Pareto D -> A : T4 T6 T3 (23,0, noire) et T5 T6 T3 (23,6, rou... ✔
+│  ├─ FonctionnelTest ✔
+│  │  ├─ F1 - UC1 itinéraire : borne en A, arrivée « sommet » -> étapes R1 R2, durée 26,0... ✔
+│  │  ├─ F2 - UC2 parcours de glisse depuis B, retour, 45 min : R2 T4 T7 R3 T6, 38,8 min,... ✔
+│  │  ├─ F3 - UC3 fermer la piste Le Pic : confirmation demandée, puis état enregistré ✔
+│  │  ├─ F4 - UC4 accessibilité avec fermeture simulée de R1 : Les Loges et Grand Pic ina... ✔
+│  │  ├─ F5 - UC5 charger D2 : refus avec les lignes fautives ; le domaine précédent rest... ✔
+│  │  ├─ F6 - Authentification : 3 mots de passe faux -> refus, retour à l'accueil ✔
+│  │  ├─ F7 - F20 et F21 sur D6 : goulots R7 et R15, puis R7 remplacé -> 4400 vers les cr... ✔
+│  │  ├─ CL1 - D4, de A vers G (autre secteur) : aucun itinéraire, avec la cause ✔
+│  │  ├─ CL2 - Point inconnu « Sommett » : message et proposition « Sommet du Grand Pic » ✔
+│  │  ├─ CL3 - Saisie invalide « abc » puis 99 dans un menu : message, question reposée, ... ✔
+│  │  ├─ CL4 - Parcours depuis B en 5 min au plus : message et parcours le plus court pos... ✔
+│  │  ├─ CL5 - D4, départ du point isolé H : impossible de partir de ce point ✔
+│  │  ├─ CL6 - Fermer R2 déjà fermée : message, aucun changement ✔
+│  │  └─ CL7 - Domaine vide : avertissement, le programme reste utilisable ✔
+│  ├─ IntegrationTest ✔
+│  │  ├─ I1 - Chaîne fichier -> graphe -> algorithme : charger D1 puis D -> A = T4 T6 T3,... ✔
+│  │  ├─ I2 - Vue remplaçable (MVC) : avec une vue de test sans console, la vue reçoit T4... ✔
+│  │  ├─ I3 - État partagé : le gestionnaire ferme T4, puis un usager au sommet cherche D... ✔
+│  │  └─ I4 - Changer de domaine : après D1 puis D6, les recherches portent sur D6 ✔
+│  └─ EtatDomaineTest ✔
+│     ├─ EM1 - Tronçon T4 fermé ; D -> A : T5 T6 T3, 23,6 min ✔
+│     ├─ EM2 - Piste Le Pic fermée ; D -> A : T4 T7 L2 T3, 23,6 min ✔
+│     ├─ EM3 - Remontée R2 fermée ; A -> D : aucun itinéraire ✔
+│     ├─ EM4 - R2 rouverte ; A -> D : R1 R2, 26,0 min ✔
+│     ├─ EM5 - Poste de secours de A fermé ; le plus proche de E devient D, 19,9 min ✔
+│     └─ EM6 - R1 fermée : flot vers le Grand Pic = 0 ✔
+└─ JUnit Vintage ✔
+
+Test run finished after 972 ms
+[        10 containers found      ]
+[         0 containers skipped    ]
+[        10 containers started    ]
+[         0 containers aborted    ]
+[        10 containers successful ]
+[         0 containers failed     ]
+[        62 tests found           ]
+[         0 tests skipped         ]
+[        62 tests started         ]
+[         0 tests aborted         ]
+[        62 tests successful      ]
+[         0 tests failed          ]
+
