@@ -1,0 +1,31 @@
+# SnowRide - paramètres de calcul (format v1, encodage UTF-8, décimales avec un point)
+# Communs à tous les domaines ; modifiables sans toucher au code.
+
+# VITESSE;niveau de piste;vitesse de base (km/h)
+VITESSE;VERT;18
+VITESSE;BLEU;16
+VITESSE;ROUGE;13
+VITESSE;NOIR;10
+
+# COEFFICIENT;niveau du skieur;coefficient appliqué à la vitesse
+COEFFICIENT;DEBUTANT;0.7
+COEFFICIENT;INTERMEDIAIRE;1.0
+COEFFICIENT;CONFIRME;1.25
+COEFFICIENT;EXPERT;1.5
+
+# ATTENTE;type de remontée;attente moyenne (min)
+ATTENTE;TAPIS;1
+ATTENTE;TELESKI;3
+ATTENTE;TELESIEGE;4
+ATTENTE;TELECABINE;5
+ATTENTE;TELEPHERIQUE;8
+
+# DEBIT_DEFAUT;type de remontée;débit (skieurs/h) utilisé si le fichier de domaine n'en donne pas
+DEBIT_DEFAUT;TAPIS;600
+DEBIT_DEFAUT;TELESKI;900
+DEBIT_DEFAUT;TELESIEGE;2000
+DEBIT_DEFAUT;TELECABINE;2000
+DEBIT_DEFAUT;TELEPHERIQUE;1000
+
+# VITESSE_PIETON;vitesse à pied, skis à la main (km/h)
+VITESSE_PIETON;3

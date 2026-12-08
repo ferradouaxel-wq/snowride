@@ -1,0 +1,125 @@
+
+===============================================
+1. Chargement et validation des jeux de données
+===============================================
+domaine_exemple.txt        ACCEPTÉ  6 points, 12 arcs dont 3 remontées
+test_erreurs_format.txt    REFUSÉ   (format : 6 erreur(s))
+    ligne 7 : altitude « deux mille » n'est pas un entier
+    ligne 9 : POINT attend 6 champs, 5 trouvés
+    ligne 11 : point « A » déjà défini
+    ligne 13 : type de ligne inconnu « TELESKI »
+    ligne 15 : niveau « VIOLET » inconnu (attendu : [BLEU, NOIR, ROUGE, VERT])
+    ligne 17 : débit « beaucoup » n'est pas un entier
+test_incoherences.txt      REFUSÉ   (cohérence : 7 erreur(s))
+    ligne 10 : T1 monte de 1250 à 1900 m
+    ligne 13 : T3 ne part pas de l'extrémité du tronçon précédent T2
+    ligne 15 : R1 descend de 1900 à 1250 m
+    ligne 17 : R2 arrive à un point inexistant (« X »)
+    ligne 19 : R3 a une longueur négative ou nulle
+    ligne 19 : R3 a un débit négatif ou nul
+    ligne 21 : service rattaché à un point inexistant (« Y »)
+test_non_connexe.txt       ACCEPTÉ  5 points, 4 arcs dont 2 remontées
+    avertissement : domaine en 3 morceaux (non faiblement connexe)
+    avertissement : point isolé : H (Cabane isolée)
+domaine_deux_vallees.txt   ACCEPTÉ  8 points, 17 arcs dont 7 remontées
+domaine_lioran.txt         ACCEPTÉ  119 points, 198 arcs dont 19 remontées
+    avertissement : domaine en 2 morceaux (non faiblement connexe)
+
+===========================================================
+2. Vérification des durées (Dijkstra, skieur intermédiaire)
+===========================================================
+D -> A : T4 -> T6 -> T3, 23,0 min (attendu : T4 -> T6 -> T3, 23,0 min)
+
+=============================
+3. Capacité - Domaine exemple
+=============================
+Flot maximal depuis le pied de station vers chaque zone (skieurs/h) et coupe minimale :
+  Les Loges              flot max =  2000   goulot(s) : R1
+  Grand Pic              flot max =  2000   goulot(s) : R1
+
+Indicateurs par remontée :
+  I1 = nombre de zones dont elle est un goulot (coupe minimale)
+  I2 = part des itinéraires les plus rapides qui l'empruntent (30 couples départ-arrivée)
+  I3 = gain de flot total sur les zones si son débit augmente de 500 skieurs/h
+  id    nom                           débit   I1     I2     I3
+  R1    Télécabine des Loges           2000    2    30%   +900
+  R2    Télésiège du Grand Pic         1500    0    17%     +0
+  R3    Téléski de la Combe             900    0    13%     +0
+
+Scénarios d'amélioration (flot maximal par zone, skieurs/h) :
+  scénario                                            Les Loges    Grand Pic
+  situation actuelle                                       2000         2000
+  R1 remplacée par une télécabine de 3000 sk/h     3000 (+1000)  2400 (+400)
+  R2 doublée                                               2000         2000
+  R3 remplacée par un télésiège de 2000 sk/h               2000         2000
+  R1 remplacée et R3 remplacée                     3000 (+1000) 3000 (+1000)
+
+==========================
+3. Capacité - Deux vallées
+==========================
+Flot maximal depuis le pied de station vers chaque zone (skieurs/h) et coupe minimale :
+  Vallée nord            flot max =  3200   goulot(s) : RA, RF
+  Vallée sud             flot max =  3000   goulot(s) : RB, RE
+  Col                    flot max =  2000   goulot(s) : RE, RF
+  Glacier                flot max =  1000   goulot(s) : RG
+
+Indicateurs par remontée :
+  I1 = nombre de zones dont elle est un goulot (coupe minimale)
+  I2 = part des itinéraires les plus rapides qui l'empruntent (56 couples départ-arrivée)
+  I3 = gain de flot total sur les zones si son débit augmente de 500 skieurs/h
+  id    nom                           débit   I1     I2     I3
+  RA    Télécabine nord                2400    1     5%   +500
+  RB    Télésiège sud                  1800    1    11%   +500
+  RC    Télésiège du sommet nord       2200    0    11%     +0
+  RD    Téléski du sommet sud           900    0    16%     +0
+  RE    Télésiège du col nord          1200    2    16%  +1000
+  RF    Téléski du col sud              800    2    21%   +200
+  RG    Téléphérique du glacier        1000    1    13%   +500
+
+Scénarios d'amélioration (flot maximal par zone, skieurs/h) :
+  scénario                                          Vallée nord   Vallée sud          Col      Glacier
+  situation actuelle                                       3200         3000         2000         1000
+  RG portée à 2000 sk/h                                    3200         3000         2000 2000 (+1000)
+  RD remplacée par un télésiège de 2000 sk/h               3200         3000         2000         1000
+  RF doublée                                        3300 (+100)         3000  2100 (+100)         1000
+  RD remplacée et RF doublée                        4000 (+800)         3000  2800 (+800)         1000
+  RD remplacée, RF doublée, RG portée à 2000        4000 (+800)         3000  2800 (+800) 2000 (+1000)
+
+================================
+3. Capacité - Le Lioran (Cantal)
+================================
+Flot maximal depuis le pied de station vers chaque zone (skieurs/h) et coupe minimale :
+  Mi-pente (1400 à 1650 m) flot max =  9150   goulot(s) : R11, R10, R7, R4, R3
+  Crêtes (plus de 1650 m) flot max =  2800   goulot(s) : R15, R7
+
+Indicateurs par remontée :
+  I1 = nombre de zones dont elle est un goulot (coupe minimale)
+  I2 = part des itinéraires les plus rapides qui l'empruntent (9863 couples départ-arrivée)
+  I3 = gain de flot total sur les zones si son débit augmente de 500 skieurs/h
+  id    nom                           débit   I1     I2     I3
+  R1    Téléski Gare                    720    0     1%     +0
+  R2    Télésiège Massebœuf            2000    0     6%     +0
+  R3    Télésiège Rombière             1500    1    12%   +500
+  R4    Télésiège Buron du Baguet      3000    1    18%   +500
+  R5    Tapis ESF                       600    0     1%     +0
+  R6    Télésiège Prairie              1500    0    33%     +0
+  R7    Téléphérique Plomb du Cantal    800    2     1%  +1000
+  R8    Tapis Mouflets                  600    0     0%     +0
+  R9    Tapis Débutants                 600    0     2%     +0
+  R10   Télésiège Remberter            2100    1     1%   +500
+  R11   Télésiège Gardes               1750    1     3%   +500
+  R12   Téléski Slalom                  840    0     0%     +0
+  R13   Téléski Jambe                   900    0     4%     +0
+  R14   Téléski Prat de Bouc            430    0     1%     +0
+  R15   Télésiège Combe                2000    1    18%   +500
+  R16   Téléski Puy de Rocher 1         730    0    12%     +0
+  R17   Téléski Puy de Rocher 2         700    0     0%     +0
+  R18   Télésiège Plomb du Cantal      2400    0    16%     +0
+  R19   Téléski Refuge                  900    0    23%     +0
+
+Scénarios d'amélioration (flot maximal par zone, skieurs/h) :
+  scénario                                         Mi-pente (1400 à 1650 m) Crêtes (plus de 1650 m)
+  situation actuelle                                       9150         2800
+  R7 téléphérique remplacé par une télécabine de 2400 sk/h 10750 (+1600) 4400 (+1600)
+  R15 Combe doublée                                        9150 3800 (+1000)
+  R7 remplacé et R15 doublée                       10750 (+1600) 5400 (+2600)

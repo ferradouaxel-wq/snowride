@@ -1,0 +1,15 @@
+# Compilation
+out/
+target/
+build/
+*.class
+
+# IntelliJ
+.idea/
+*.iml
+
+# Fichiers temporaires de Word
+~$*
+
+# Python
+__pycache__/

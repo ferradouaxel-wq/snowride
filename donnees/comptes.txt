@@ -1,0 +1,5 @@
+# SnowRide - comptes gestionnaires (format v1, encodage UTF-8)
+# GESTIONNAIRE;identifiant;empreinte SHA-256 du mot de passe (jamais le mot de passe en clair)
+# Comptes de test : admin / gestion ; pisteur / pisteur
+GESTIONNAIRE;admin;55971efb40a4a3e668c7997edfb68a8fe9ffc45798badc28062ef7682b856e17
+GESTIONNAIRE;pisteur;e8afd3ac81f9c176731559e4792501bfa107e6fd19498e82d4e2e41e3f32dce1

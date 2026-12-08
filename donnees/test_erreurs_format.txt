@@ -1,0 +1,17 @@
+# Jeu D2 : erreurs de format. Le chargement doit être REFUSÉ, avec le numéro de ligne de chaque erreur.
+DOMAINE;Test erreurs de format
+ZONE;Z1;Bas
+POINT;A;Pied;1250;PIED_DE_STATION;Z1
+POINT;B;Sommet;1900;SOMMET;Z1
+# ligne 7 : altitude non numérique
+POINT;C;Col;deux mille;CROISEMENT;Z1
+# ligne 9 : champ manquant (pas de zone)
+POINT;D;Gare;1600;GARE
+# ligne 11 : identifiant déjà utilisé
+POINT;A;Autre pied;1200;PIED_DE_STATION;Z1
+# ligne 13 : type de ligne inconnu
+TELESKI;R9;Téléski;A;B
+# ligne 15 : valeur d'énumération inconnue (niveau)
+PISTE;P1;La Verte;VIOLET;CLASSIQUE;OUVERTE
+# ligne 17 : débit non numérique
+REMONTEE;R1;Télésiège;TELESIEGE;A;B;1500;8;beaucoup;OUVERTE

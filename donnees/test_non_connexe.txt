@@ -1,0 +1,17 @@
+# Jeu D4 : domaine valide mais en deux morceaux, avec un point isolé.
+# Attendu : chargement ACCEPTÉ avec un avertissement ; aucun itinéraire de A vers G ;
+# H n'a ni arc entrant ni arc sortant ; P4 (accessibilité) signale la zone Z2 inaccessible depuis A.
+DOMAINE;Test non connexe
+ZONE;Z1;Secteur ouest
+ZONE;Z2;Secteur est
+POINT;A;Pied ouest;1300;PIED_DE_STATION;Z1
+POINT;B;Sommet ouest;2000;SOMMET;Z1
+POINT;F;Pied est;1400;GARE;Z2
+POINT;G;Sommet est;2100;SOMMET;Z2
+POINT;H;Cabane isolée;1700;CROISEMENT;Z2
+PISTE;P1;Ouest;BLEU;CLASSIQUE;OUVERTE
+PISTE;P2;Est;ROUGE;CLASSIQUE;OUVERTE
+TRONCON;T1;P1;B;A;2000
+TRONCON;T2;P2;G;F;2200
+REMONTEE;R1;Télésiège ouest;TELESIEGE;A;B;1800;8;2000;OUVERTE
+REMONTEE;R2;Télésiège est;TELESIEGE;F;G;1900;9;2000;OUVERTE

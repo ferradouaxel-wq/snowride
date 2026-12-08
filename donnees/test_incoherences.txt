@@ -1,0 +1,21 @@
+# Jeu D3 : format correct mais données incohérentes. Le chargement doit être REFUSÉ, avec la liste des incohérences.
+DOMAINE;Test incohérences
+ZONE;Z1;Bas
+POINT;A;Pied;1250;PIED_DE_STATION;Z1
+POINT;B;Sommet;1900;SOMMET;Z1
+POINT;C;Col;1600;CROISEMENT;Z1
+PISTE;P1;La Montante;BLEU;CLASSIQUE;OUVERTE
+PISTE;P2;La Décousue;ROUGE;CLASSIQUE;OUVERTE
+# incohérence 1 : un tronçon qui monte (A 1250 m -> B 1900 m)
+TRONCON;T1;P1;A;B;800
+# incohérence 2 : tronçons non consécutifs (T3 ne part pas de l'extrémité de T2)
+TRONCON;T2;P2;B;C;700
+TRONCON;T3;P2;B;A;900
+# incohérence 3 : une remontée qui descend (B -> A)
+REMONTEE;R1;Télésiège inversé;TELESIEGE;B;A;1500;8;1800;OUVERTE
+# incohérence 4 : référence à un point inexistant (X)
+REMONTEE;R2;Téléski fantôme;TELESKI;A;X;900;5;900;OUVERTE
+# incohérence 5 : longueur négative, débit nul
+REMONTEE;R3;Tapis négatif;TAPIS;A;C;-50;2;0;OUVERTE
+# incohérence 6 : service rattaché à un point inexistant
+SERVICE;S1;Restaurant perdu;RESTAURATION;Y;OUVERT

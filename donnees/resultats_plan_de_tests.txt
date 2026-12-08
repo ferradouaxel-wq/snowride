@@ -1,0 +1,31 @@
+CH1  OK     D1 accepté : 6 points, 12 arcs, 3 remontées                    attendu : 6/12/3                 obtenu : 6/12/3
+CH2  OK     D2 refusé, erreurs aux lignes 7, 9, 11, 13, 15, 17             attendu : [7, 9, 11, 13, 15, 17] obtenu : [7, 9, 11, 13, 15, 17]
+CH3  OK     D3 refusé avec 7 incohérences                                  attendu : 7                      obtenu : 7
+CH4  OK     D4 accepté avec 2 avertissements (morceaux, point isolé H)     attendu : 2 avertissements, H isolé obtenu : 2 avertissements, H isolé
+CH5  OK     D5 accepté : 8 points, 7 remontées                             attendu : 8/7                    obtenu : 8/7
+CH6  OK     D6 (Le Lioran) accepté : 119 points, 19 remontées              attendu : 119/19                 obtenu : 119/19
+CH7  OK     Débit absent : débit par défaut du type (téléski)              attendu : 900                    obtenu : 900
+CH8  OK     Fichier introuvable : exception, rien n'est chargé             attendu : NoSuchFileException    obtenu : NoSuchFileException
+AL1  OK     P1 : itinéraire le plus rapide D → A                           attendu : T4 T6 T3 23,0          obtenu : T4 T6 T3 23,0
+AL2  OK     P1 : itinéraire le plus rapide A → D                           attendu : R1 R2 26,0             obtenu : R1 R2 26,0
+AL3  OK     P2 : D → A, niveau maximal rouge                               attendu : T5 T6 T3 23,6          obtenu : T5 T6 T3 23,6
+AL4  OK     P2 : D → A, niveau maximal bleu : aucune solution              attendu : aucun                  obtenu : aucun
+AL5  OK     Départ = arrivée : itinéraire vide                             attendu :  0,0                   obtenu :  0,0
+AL6  OK     P4 : Desc(A) si R2 est fermée                                  attendu : [A, B, C, E, F]        obtenu : [A, B, C, E, F]
+AL7  OK     P4 : arcs critiques depuis A                                   attendu : [R1, T1, R2]           obtenu : [R1, T1, R2]
+AL8  OK     P5 : poste de secours le plus proche de E (postes en A et D)   attendu : A 17,6                 obtenu : A 17,6
+EM1  OK     Fermer le tronçon T4 : D → A                                   attendu : T5 T6 T3 23,6          obtenu : T5 T6 T3 23,6
+EM2  OK     Fermer la piste Le Pic (T5, T6) : D → A                        attendu : T4 T7 L2 T3 23,6       obtenu : T4 T7 L2 T3 23,6
+EM3  OK     Fermer R2 : A → D impossible                                   attendu : aucun                  obtenu : aucun
+EM4  OK     Rouvrir R2 : A → D redevient possible                          attendu : R1 R2 26,0             obtenu : R1 R2 26,0
+EM5  OK     Fermer le poste de secours de A : le plus proche de E devient D attendu : D 19,9                 obtenu : D 19,9
+EM6  OK     Fermer R1 : plus aucun skieur ne monte au Grand Pic            attendu : 0                      obtenu : 0
+CA1  OK     D1 : flot vers le Grand Pic et goulot                          attendu : 2000 [R1]              obtenu : 2000 [R1]
+CA2  OK     D1 : R1 portée à 3000 : flot vers le Grand Pic                 attendu : 2400 [R2, R3]          obtenu : 2400 [R2, R3]
+CA3  OK     D1 : R2 doublée : aucun gain                                   attendu : 2000 [R1]              obtenu : 2000 [R1]
+CA4  OK     D5 : flot vers le col et goulots                               attendu : 2000 [RE, RF]          obtenu : 2000 [RE, RF]
+CA5  OK     D5 : RD remplacée et RF doublée : flot vers le col             attendu : 2800                   obtenu : 2800
+CA6  OK     D6 : flot vers les crêtes et goulots                           attendu : 2800 [R7, R15]         obtenu : 2800 [R7, R15]
+CL1  OK     D4 : A → G (autre secteur) : aucune solution                   attendu : aucun                  obtenu : aucun
+
+29 test(s) réussi(s), 0 échec(s)

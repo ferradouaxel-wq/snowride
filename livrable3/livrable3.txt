@@ -1,0 +1,176 @@
+!KICKER THÉORIE DES GRAPHES · PROJET SNOWRIDE · ING2
+!TITLE SnowRide – Livrable 3 : conception orientée implémentation
+!EQUIPE Équipe : Ferradou Axel · Bourdin Rudy · Luigi Jean — groupe de TD 8 · rendu de la semaine du 23/11/2026
+Ce livrable prépare l'implémentation : **représentation mémoire** du graphe, **algorithmes retenus** et leurs complexités, **diagramme de classes orienté implémentation**, **formats de fichiers** et **jeux de données testés**. La section 6 répond à l'évolution des besoins annoncée par le client : la **capacité des remontées** et la recherche des **goulots d'étranglement**, avec une première expérimentation.
+
+# 1. Représentation mémoire du graphe
+Le graphe est orienté, peu dense (m est de l'ordre de n) et c'est un multigraphe (T4 et T5 relient tous deux D à E). Nous avons comparé trois représentations (n points, m liaisons) :
+|| 24,24,24,28
+| Critère | Matrice d'adjacence | Liste des arcs | Listes d'adjacence (retenue)
+| Mémoire | O(n²) | O(m) | O(n + m)
+| Successeurs d'un point | O(n) | O(m) | O(d⁺(x)), son degré sortant
+| Arcs parallèles | impossible (une case par couple) | possible | possible
+| Dijkstra | O(n²) | O(n·m) | O((n + m) log n) avec un tas
+
+- **Listes de successeurs et de prédécesseurs** : `succ[i]` et `pred[i]` contiennent les objets `Liaison` sortants et entrants du point d'indice i. Les prédécesseurs donnent Asc(x) (P4) sans construire le graphe inverse.
+- **Indices entiers** : chaque `Point` reçoit un indice de 0 à n − 1 au chargement ; une `HashMap<String, Point>` retrouve un point par son identifiant en O(1). Les tableaux des algorithmes (distances, prédécesseurs, marques) sont indexés par ces entiers.
+- **G_ouv et G_c ne sont jamais recopiés** : les algorithmes reçoivent un filtre (`FiltreLiaison`) testé en O(1) sur chaque arc. Une fermeture est donc prise en compte dès la recherche suivante, sans reconstruire de graphe (« temps réel », Q13).
+- **Les arcs restent des objets** : un chemin est une `List<Liaison>`, ce qui conserve l'identité de chaque arc du multigraphe.
+
+# 2. Algorithmes retenus
+Les problèmes P1 à P6 sont ceux du livrable 2 ; P7 est ajouté par le nouveau besoin (section 6). Complexités avec les listes d'adjacence de la section 1.
+|| 14,19,42,25
+| Problème | Algorithme (source) | Principe et justification | Complexité
+| P1 itinéraire le plus rapide | Dijkstra avec tas binaire [2, 3] | Les durées sont positives : un point sorti du tas a sa distance définitive. `PriorityQueue` avec suppression paresseuse (une entrée périmée est ignorée). | O((n + m) log n) ; O(n²) avec une matrice
+| P2 itinéraire sous contraintes | Dijkstra sur G_c ; comparaison lexicographique | Le filtre retire les arcs interdits ; le poids est le critère choisi. Pour « moins de remontées », on compare le couple (nombre de remontées, durée) : l'ordre reste compatible avec Dijkstra car les deux composantes sont positives. | O((n + m) log n)
+| P3 parcours de glisse | Profondeur bornée avec élagage (séparation et évaluation) [5] | On prolonge un chemin tant que sa durée reste ≤ durée maximale ; une branche est coupée si, même en prenant toutes les pistes encore possibles, elle ne bat pas le meilleur parcours. Problème proche de l'orienteering problem, NP-difficile : au-delà d'une limite de temps, on garde le meilleur parcours trouvé. | Exponentielle au pire : O(dᵏ), d degré sortant, k arcs du parcours
+| P4 accessibilité et arcs critiques | Parcours en largeur (BFS) [3] | Desc(s₀) par BFS sur succ, Asc(s₀) par BFS sur pred ; la composante fortement connexe de s₀ est leur intersection. Seuls les arcs de l'arborescence du BFS peuvent réduire Desc(s₀) (retirer un autre arc laisse l'arborescence intacte) : on ne teste que ces n − 1 arcs. | O(n + m) ; arcs critiques O(n·(n + m)) au lieu de O(m·(n + m))
+| P5 service le plus proche | Dijkstra multi-cibles [2] | Arrêt dès qu'un point portant un service ouvert du type cherché sort du tas : c'est le plus proche. | O((n + m) log n) au pire
+| P6 multicritère (extension) | ε-contrainte ; Martins [4] | Le niveau d'un chemin est un maximum : un Dijkstra par niveau maximal autorisé (4 au plus) donne tout le front de Pareto (durée, niveau). Martins garde, pour chaque point, ses étiquettes non dominées (deux critères additifs). | 4 × O((n + m) log n) ; Martins exponentiel au pire
+| P7 capacité et goulots (nouveau) | Flot maximal d'Edmonds-Karp, coupe minimale [3, 6, 7] | Chaque augmentation suit un plus court chemin (BFS) du graphe résiduel ; la coupe minimale se lit par un dernier BFS. Détails en section 6. | O(n·m²) ; coupe O(n + m)
+
+# 3. Diagramme de classes orienté implémentation
+L'architecture suit le patron MVC en cinq packages (figure 1). Le **modèle ne dépend d'aucun autre package** : on peut remplacer la console par une interface graphique sans modifier les classes métier. Les algorithmes lisent le modèle sans le modifier ; seul le contrôleur change l'état du domaine.
+## Rôle des classes hors modèle
+|| 24,42,34
+| Classe | Rôle | Méthodes principales
+| Main | Point d'entrée : crée la vue et le contrôleur | main(args)
+| ControleurPrincipal | Boucle des menus, change de session, charge et sauvegarde | demarrer(), changerSession(), chargerDomaine(chemin)
+| Session, SessionUsager, SessionGestionnaire | Actions permises à chaque acteur ; le gestionnaire hérite de celles de l'usager | executer(choix), rechercherItineraire(), fermer(id), analyserGoulots()
+| Vue, VueConsole | Affichage et saisie, sans logique métier | afficherMenu(options), lireChoix(), afficherItineraire(i), afficherErreur(msg)
+| FiltreLiaison | Définit G_ouv ou G_c sans copier le graphe | accepte(l) ; ouvertes(), selon(criteres)
+| Dijkstra | P1, P2, P5 | plusCourtChemin(g, s, cibles, filtre, poids) : Itineraire
+| ParcoursLargeur | P4 | descendants(g, s, filtre), ascendants(g, s, filtre), arcsCritiques(g, s)
+| RechercheParcours | P3 | meilleurParcours(g, s, criteres, profil) : ParcoursDeGlisse
+| Multicritere | P6 | frontPareto(g, s, t, criteres) : List<Itineraire>
+| FlotMaximal | P7 : Edmonds-Karp | calculer(sources, puits) : int ; coupeMinimale() : List<Remontee>
+| AnalyseCapacite | Indicateurs I1 à I3, scénarios d'amélioration | analyser(domaine) ; simuler(domaine, modification)
+| ChargeurDomaine, ChargeurParametres, ChargeurComptes | Lecture et validation des fichiers (section 4) | charger(chemin) throws FichierInvalideException, DonneesIncoherentesException
+| SauvegardeDomaine | Écriture d'un domaine dans le même format (F08) | sauvegarder(domaine, chemin)
+!IMG fig_packages.png|16.5|Figure 1 – Architecture en packages (MVC). Flèches en tirets : dépendances. En orange : classes ajoutées pour le besoin « capacité ».
+## Classes du modèle
+Par rapport au modèle conceptuel : identifiants et indices entiers, collections Java (`Map` pour l'accès par identifiant, `List` quand l'ordre compte), classe `Graphe` (listes succ et pred), méthodes abstraites `estPraticable()` et `duree()` redéfinies par chaque sous-classe de `Liaison` (polymorphisme), énumérations Java (inchangées depuis le livrable 2).
+!IMG fig_modele_implementation.png|15|Figure 2 – Classes du modèle, orientées implémentation (types Java). En orange : ajouts dus au besoin « capacité ». Les associations portées par un attribut typé (ex. pistesEvitees : Set<Piste>) ne sont pas toutes dessinées.
+
+# 4. Formats de fichiers
+Trois sortes de fichiers texte UTF-8 dans le dossier `donnees/` : un fichier par domaine, plus `parametres.txt` et `comptes.txt`, communs à tous les domaines. Règles communes : **une ligne = un élément**, champs séparés par « ; », premier champ = type de ligne, lignes vides et lignes commençant par « # » ignorées.
+- **Lisible et modifiable** dans un éditeur ou un tableur : un domaine réel peut se saisir à la main.
+- **Erreurs localisées** : chaque erreur est signalée avec son numéro de ligne.
+- **Extensible** : ajouter une information revient à ajouter un champ. C'est ainsi que le débit des remontées a été intégré (section 6).
+|| 18,82
+| Ligne | Champs (fichier de domaine)
+| DOMAINE | nom
+| ZONE | id ; nom
+| POINT | id ; nom ; altitude (m) ; type ; zone
+| PISTE | id ; nom ; niveau ; type ; état (OUVERTE ou FERMEE)
+| TRONCON | id ; piste ; origine ; extrémité ; longueur (m), dans l'ordre de la descente
+| REMONTEE | id ; nom ; type ; départ ; arrivée ; longueur (m) ; durée du trajet (min) ; **débit (skieurs/h)** ; état
+| PIETON | id aller ; id retour ; point 1 ; point 2 ; longueur (m), qui crée les deux arcs opposés
+| SERVICE | id ; nom ; type ; point ; état
+| BORNE | id ; nom ; point
+!CODE
+POINT;A;Pied de station;1250;PIED_DE_STATION;Z1
+TRONCON;T1;P1;B;C;1400
+REMONTEE;R1;Télécabine des Loges;TELECABINE;A;B;2200;8;2000;OUVERTE
+PIETON;L1;L2;B;F;150
+!ENDCODE
+`parametres.txt` contient les lignes VITESSE (niveau de piste ; km/h), COEFFICIENT (niveau du skieur ; coefficient), ATTENTE (type de remontée ; min), DEBIT_DEFAUT (type de remontée ; skieurs/h) et VITESSE_PIETON. `comptes.txt` contient les lignes GESTIONNAIRE (identifiant ; empreinte SHA-256 du mot de passe, jamais le mot de passe en clair).
+Le chargement se fait **en deux passes**. La première contrôle le format de chaque ligne : nombre de champs, nombres, valeurs d'énumération, identifiants uniques. La seconde contrôle les références et la cohérence : points existants, tronçon qui descend, remontée qui monte, tronçons consécutifs, longueur et débit strictement positifs. Toute erreur fait refuser le fichier (`FichierInvalideException` ou `DonneesIncoherentesException`) avec la liste des lignes fautives. Un domaine non connexe ou un point isolé est accepté, avec un avertissement.
+
+# 5. Jeux de données testés
+Fichiers du dossier `donnees/`, chargés par le prototype de la section 6.5 ; résultats obtenus :
+|| 22,22,20,36
+| Jeu | Contenu | Objectif | Résultat obtenu
+| D1 domaine_exemple | 6 points, 12 arcs (livrable 2), débits ajoutés | Cas nominal ; vérifier les durées | Accepté. D → A : T4 → T6 → T3, 23,0 min, comme le calcul à la main
+| D2 test_erreurs_format | 6 lignes fautives | Erreurs de format | Refusé : les 6 erreurs, chacune avec sa ligne
+| D3 test_incoherences | Format correct, données fausses | Incohérences | Refusé : les 7 incohérences (tronçon qui monte, point inexistant…)
+| D4 test_non_connexe | 2 secteurs et 1 point isolé | Domaine non connexe | Accepté avec 2 avertissements : 3 morceaux, point isolé H
+| D5 domaine_deux_vallees | 8 points, 7 remontées | Capacité et goulots | Accepté ; résultats en section 6.5
+| D6 domaine réel | Une station réelle | Validation et soutenance | Prévu pour le rendu 4
+
+# 6. Évolution des besoins : capacité des remontées
+Le client demande de prendre en compte la capacité des remontées et de repérer les goulots, pour étudier des améliorations (augmenter, remplacer, doubler une remontée). Il attend une réflexion argumentée et une première expérimentation.
+## 6.1 Nouvelles informations et hypothèses
+- **Débit d'une remontée** (skieurs/h) : nombre maximal de skieurs transportés par heure, donné par le constructeur. C'est un nouveau champ du fichier de domaine ; s'il manque, un débit par défaut selon le type est lu dans `parametres.txt`.
+- **Demande** (skieurs/h qui veulent rejoindre une zone) : elle permettrait un taux de saturation, mais nous n'en disposons pas. Nous raisonnons d'abord sur la capacité seule.
+|| 7,38,55
+| # | Question | Hypothèse retenue
+| Q22 | Les pistes ont-elles une capacité ? | Non dans un premier temps : une piste absorbe tous les skieurs. Seules les remontées limitent le débit.
+| Q23 | Comment exprimer la capacité « sur un temps donné » ? | En skieurs/h : sur T heures, une remontée transporte au plus débit × T skieurs.
+| Q24 | Que devient une remontée fermée ? | Son débit est nul : elle sort du réseau, comme de G_ouv.
+| Q25 | D'où partent les skieurs ? | Des pieds de station. On étudie le débit maximal qui peut atteindre chaque zone.
+## 6.2 Adaptation du modèle
+Le modèle du livrable 2 absorbe le besoin presque sans changement (en orange sur les figures 1 et 2) :
+- `Remontee` gagne l'attribut `debit` et la méthode `capacite()` ; pour un tronçon ou une liaison piétonne, `capacite()` renvoie l'infini (Q22).
+- `ParametresDuree` gagne `debitDefaut`, indexé par type de remontée.
+- `DomaineSkiable.copie()` crée un domaine de travail pour simuler une amélioration sans toucher au domaine réel.
+- **Doubler une remontée** revient à ajouter une remontée parallèle : notre graphe étant un multigraphe, rien d'autre ne change.
+- Deux classes d'algorithmes sont ajoutées : `FlotMaximal` et `AnalyseCapacite`.
+## 6.3 Fonctionnalités concernées
+|| 34,66
+| Fonctionnalité | Impact
+| F01 charger, F08 sauvegarder | Le champ « débit » est lu, contrôlé (> 0) et réécrit.
+| F04 consulter le domaine | Le débit de chaque remontée est affiché.
+| F06 ouvrir ou fermer une remontée | Une fermeture annule sa capacité ; l'analyse des goulots en tient compte.
+| F07 analyser l'accessibilité | Complétée par le débit maximal qui peut atteindre chaque zone.
+| F20 analyser les goulots (nouvelle, gestionnaire) | Flot maximal par zone, coupe minimale et indicateurs I1 à I3.
+| F21 simuler une amélioration (nouvelle, gestionnaire) | Augmenter, remplacer ou doubler une remontée sur une copie du domaine, puis comparer les flots.
+## 6.4 Méthode : flot maximal et coupe minimale
+Le domaine devient un **réseau de transport** : la capacité d'une remontée est son débit, celle d'une piste ou d'une liaison piétonne est infinie. Une super-source alimente les pieds de station ; un super-puits reçoit les points de la zone étudiée. Le **flot maximal** est alors le nombre maximal de skieurs par heure qui peuvent atteindre cette zone. D'après le théorème flot maximal / coupe minimale [6], il est égal à la capacité d'une **coupe minimale** : les remontées de cette coupe sont les goulots de la zone. Nous calculons trois indicateurs par remontée :
+- **I1 – goulot** : nombre de zones dont la remontée fait partie de la coupe minimale.
+- **I2 – sollicitation** : part des itinéraires les plus rapides (sur tous les couples de points) qui l'empruntent. Il signale une remontée très demandée, même si elle n'est pas un goulot.
+- **I3 – gain marginal** : hausse du flot total, toutes zones confondues, si son débit augmente de 500 skieurs/h. I3 = 0 signifie qu'améliorer cette remontée seule ne sert à rien.
+Pour évaluer une stratégie, on applique la modification sur une copie du domaine et on compare les flots. Pistes écartées pour l'instant, faute de données d'affluence : la simulation de files d'attente (M/M/c), le flot dynamique sur une plage horaire et le flot à coût minimal.
+## 6.5 Première expérimentation
+Le prototype `prototype/ExperienceCapacite.java` charge les fichiers au format de la section 4, calcule les flots par Edmonds-Karp, les indicateurs et des scénarios d'amélioration. Les tableaux suivants donnent ses résultats, en skieurs/h.
+**Domaine exemple (D1)**, avec les débits R1 = 2000, R2 = 1500 et R3 = 900 :
+|| 52,24,24
+| Scénario | Les Loges | Grand Pic
+| Situation actuelle (goulot des deux zones : R1) | 2000 | 2000
+| Doubler R2 | 2000 | 2000
+| Remplacer R3 par un télésiège de 2000 | 2000 | 2000
+| Remplacer R1 par une télécabine de 3000 | 3000 (+1000) | 2400 (+400)
+| Remplacer R1 et R3 | 3000 (+1000) | 3000 (+1000)
+Tout passe par R1 (I1 = 2, I3 = +900) : doubler R2 ou moderniser R3 ne rapporte rien tant que R1 n'est pas améliorée. Une fois R1 remplacée, le goulot du Grand Pic se déplace vers R2 et R3 (1500 + 900 = 2400).
+**Domaine « deux vallées » (D5)**, deux vallées qui se rejoignent à un col, d'où un téléphérique dessert le glacier :
+|| 40,14,14,16,16
+| Remontée | Débit | I1 goulot | I2 sollicitation | I3 gain (+500)
+| RA télécabine nord | 2400 | 1 | 5 % | +500
+| RB télésiège sud | 1800 | 1 | 11 % | +500
+| RC télésiège du sommet nord | 2200 | 0 | 11 % | 0
+| RD téléski du sommet sud | 900 | 0 | 16 % | 0
+| RE télésiège du col nord | 1200 | 2 | 16 % | +1000
+| RF téléski du col sud | 800 | 2 | 21 % | +200
+| RG téléphérique du glacier | 1000 | 1 | 13 % | +500
+|| 36,16,16,16,16
+| Scénario | Vallée nord | Vallée sud | Col | Glacier
+| Situation actuelle | 3200 | 3000 | 2000 | 1000
+| RG portée à 2000 | 3200 | 3000 | 2000 | 2000 (+1000)
+| RD remplacée par un télésiège | 3200 | 3000 | 2000 | 1000
+| RF doublée | 3300 (+100) | 3000 | 2100 (+100) | 1000
+| RD remplacée et RF doublée | 4000 (+800) | 3000 | 2800 (+800) | 1000
+RE et RF sont les goulots du col (I1 = 2). Moderniser RD seule ne sert à rien et doubler RF seule ne rapporte que 100 skieurs/h : les deux téléskis du versant sud forment des **goulots successifs**, qu'il faut traiter ensemble (+800). RF est aussi la remontée la plus sollicitée (I2 = 21 %) : c'est la priorité du versant sud. Le glacier ne dépend que de RG, qui est aussi un arc critique au sens de P4.
+**Limites et suite.** La coupe minimale n'est pas toujours unique ; la capacité des pistes est ignorée (Q22) et la demande réelle inconnue. Nous intégrerons `FlotMaximal` et `AnalyseCapacite` au programme (F20, F21) et les testerons sur le domaine réel D6.
+
+# 7. Mise à jour du planning et de la répartition
+Proposition à valider en équipe, avec les deux tâches ajoutées par le nouveau besoin :
+|| 16,56,28
+| Semaine du | Tâche | Responsable
+| 23/11 | Rendu 3 ; modèle et classe Graphe | Rudy
+| 23/11 | Chargeurs, exceptions, jeux de données D1 à D5 | Jean
+| 23/11 | Prototype capacité (flot maximal), section 6 | Axel
+| 30/11 | Algorithmes P1 à P5 | Rudy
+| 30/11 | Menus console (vue, contrôleur) ; plan de tests (rendu 4) | Axel
+| 30/11 | Intégration de F20 et F21 ; domaine réel D6 | Jean
+| 07/12 | Extension multicritère P6 | Rudy et Jean
+| 07/12 | Tests, captures, analyse critique, rapport final | Tous
+| 14/12 | Soutenance | Tous
+
+# Sources
+- [1] Cours de théorie des graphes (J. Palasi) : chapitres 2 et 4.
+- [2] E. W. Dijkstra, « A note on two problems in connexion with graphs », Numerische Mathematik, 1, 1959.
+- [3] T. H. Cormen, C. E. Leiserson, R. L. Rivest, C. Stein, Introduction to Algorithms, 3e éd., MIT Press, 2009 (BFS, Dijkstra, flots maximaux).
+- [4] E. Q. V. Martins, « On a multicriteria shortest path problem », European Journal of Operational Research, 16(2), 1984.
+- [5] B. L. Golden, L. Levy, R. Vohra, « The orienteering problem », Naval Research Logistics, 34(3), 1987.
+- [6] L. R. Ford, D. R. Fulkerson, « Maximal flow through a network », Canadian Journal of Mathematics, 8, 1956.
+- [7] J. Edmonds, R. M. Karp, « Theoretical improvements in algorithmic efficiency for network flow problems », Journal of the ACM, 19(2), 1972.

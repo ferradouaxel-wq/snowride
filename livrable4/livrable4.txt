@@ -1,0 +1,127 @@
+!KICKER THÉORIE DES GRAPHES · PROJET SNOWRIDE · ING2
+!TITLE SnowRide – Livrable 4 : jeux de données et plan de tests
+!EQUIPE Équipe : Ferradou Axel · Bourdin Rudy · Luigi Jean — groupe de TD 8 · rendu de la semaine du 30/11/2026
+Ce livrable présente les **jeux de données**, dont un **domaine réel** (Le Lioran, Cantal), et le **plan de tests**. Les tests marqués ✓ ont déjà été exécutés sur notre prototype (`prototype/VerifierPlan.java`) : **29 sur 29 réussis**.
+
+# 1. Jeux de données utilisés
+|| 24,34,42
+| Jeu | Contenu | Rôle dans les tests
+| D1 domaine_exemple | 6 points, 12 arcs, 3 remontées | Cas nominal, valeurs calculées à la main (livrables 2 et 3)
+| D2 test_erreurs_format | 6 lignes fautives | Refus pour erreurs de format
+| D3 test_incoherences | 7 incohérences | Refus pour données incohérentes
+| D4 test_non_connexe | 2 secteurs, 1 point isolé | Domaine non connexe, absence de solution
+| D5 domaine_deux_vallees | 8 points, 7 remontées | Goulots successifs (capacité)
+| D6 domaine_lioran | Station réelle : 119 points, 151 tronçons, 19 remontées, 21 services | Validation à grande échelle, soutenance
+## 1.1 Le domaine réel : Le Lioran (D6)
+D6 est construit automatiquement à partir des données publiques d'**OpenStreetMap** [1] (tracés, types, noms, couleurs des pistes, débits des remontées) et du relief **EU-DEM** [2] (altitudes), par `outils/osm_vers_domaine.py`. Les règles de nos livrables y sont appliquées :
+- **Sommets** : gares, extrémités et croisements de pistes (OpenStreetMap partage le point quand deux pistes se rejoignent).
+- **Tronçons** orientés vers le bas grâce aux altitudes ; 7 tronçons trop plats et 5 tracés hors-piste ou sans niveau sont écartés.
+- **Débits réels** pour 14 remontées sur 19 ; débit par défaut du type pour les 5 autres. Durées de trajet estimées (longueur ÷ vitesse type).
+- **14 liaisons piétonnes** (300 m au plus) relient les gares isolées au départ des pistes, comme on le fait à pied sur place.
+- **Pieds de station** : départs du front de neige de Super-Lioran (moins de 100 m au-dessus du point le plus bas).
+Le chargeur l'accepte avec un seul avertissement (le tapis des Mouflets, espace débutants isolé). Les 119 points sont accessibles depuis le bas et aucun n'est un cul-de-sac.
+!IMG carte_lioran.png|13|Figure 1 – D6 Le Lioran, reconstruit depuis OpenStreetMap. En orange : les deux goulots qui limitent l'accès aux crêtes.
+**Premier résultat de capacité.** Depuis le village, 2 800 skieurs/h au plus atteignent les crêtes : le **téléphérique du Plomb du Cantal** (800) et le **télésiège de la Combe** (2 000) forment la coupe minimale. Le débit de la Combe manque dans OpenStreetMap : c'est notre valeur par défaut, à confirmer auprès de la station.
+|| 52,24,24
+| Scénario (D6) | Mi-pente | Crêtes
+| Situation actuelle | 9150 | 2800
+| Téléphérique remplacé par une télécabine de 2 400 | 10750 (+1600) | 4400 (+1600)
+| Combe doublée | 9150 | 3800 (+1000)
+| Les deux | 10750 (+1600) | 5400 (+2600)
+Doubler la Combe ne rapporte que +1 000 et non +2 000 : un goulot plus bas limite l'accès à son départ.
+
+# 2. Stratégie de test
+- **Tests automatiques** avec JUnit 5, dans un dossier `test/` qui reprend les packages. Ils sont lancés à chaque intégration (au moins une fois par semaine) ; un échec bloque l'intégration.
+- **Tests fonctionnels** en console : une suite de commandes est envoyée au programme depuis un fichier, la sortie est comparée au résultat attendu, et les écrans sont capturés pour le rendu final.
+- **Valeurs attendues** : calculées à la main pour D1 et D5 (livrables 2 et 3) ; pour D6, ce sont les valeurs du prototype, qui servent de référence (le programme final ne doit pas régresser).
+
+# 3. Plan de tests
+✓ = déjà exécuté et réussi sur le prototype. Domaine D1 sauf mention contraire ; durées pour un skieur intermédiaire.
+## 3.1 Tests unitaires
+|| 9,34,25,32
+| ID | Objectif | Données | Résultat attendu
+| U1 | Durée d'un tronçon | T4 (900 m, noire) | 5,4 min (intermédiaire), 3,6 min (expert)
+| U2 | Durée d'une remontée | R1 : 8 min + attente télécabine | 13 min
+| U3 | Durée à pied | L1 : 150 m | 3 min
+| U4 | Praticabilité | Piste Le Pic fermée ; L1 | T5 et T6 non praticables ; L1 toujours praticable
+| U5 | Capacité | R1 ; T4 ; R1 fermée | 2000 ; infinie ; 0
+| U6 | Multigraphe | Ajout de T4 et T5 (D → E) | succ(D) contient 2 arcs distincts
+| U7 | Filtre des critères | Niveau max rouge ; téléski exclu | T4 refusé, T5 accepté ; R3 refusé
+| U8 | Totaux d'un chemin | T4, T6, T3 | 23,0 min ; 5 600 m ; 1 150 m de dénivelé ; 0 remontée
+| U9 | Mot de passe | admin / gestion, puis admin / autre | vrai, puis faux
+| U10 | Copie de travail | Fermer R1 sur la copie | Le domaine d'origine est inchangé
+## 3.2 Chargement et validation des données
+|| 9,34,25,32
+| ID | Objectif | Données | Résultat attendu
+| CH1 ✓ | Cas nominal | D1 | Accepté : 6 points, 12 arcs, 3 remontées
+| CH2 ✓ | Erreurs de format | D2 | Refusé : erreurs aux lignes 7, 9, 11, 13, 15, 17
+| CH3 ✓ | Incohérences | D3 | Refusé : 7 incohérences listées
+| CH4 ✓ | Domaine non connexe | D4 | Accepté, 2 avertissements (morceaux, H isolé)
+| CH5 ✓ | Domaine moyen | D5 | Accepté : 8 points, 7 remontées
+| CH6 ✓ | Domaine réel | D6 | Accepté : 119 points, 19 remontées
+| CH7 ✓ | Débit absent | Téléski sans débit | Débit par défaut : 900
+| CH8 ✓ | Fichier introuvable | absent.txt | Exception ; le domaine actif ne change pas
+| CH9 | Sauvegarde puis rechargement | D1, R2 fermée | Domaine identique, R2 toujours fermée
+## 3.3 Algorithmes
+|| 9,34,25,32
+| ID | Objectif | Données | Résultat attendu
+| AL1 ✓ | P1 plus rapide | D → A | T4 T6 T3, 23,0 min
+| AL2 ✓ | P1 plus rapide | A → D | R1 R2, 26,0 min
+| AL3 ✓ | P2 niveau max rouge | D → A | T5 T6 T3, 23,6 min
+| AL4 ✓ | P2 sans solution | D → A, niveau max bleu | Aucun itinéraire (aucune descente bleue depuis D)
+| AL5 ✓ | Départ = arrivée | B → B | Itinéraire vide, 0 min
+| AL6 ✓ | P4 accessibilité | Desc(A), R2 fermée | {A, B, C, E, F}
+| AL7 ✓ | P4 arcs critiques | Depuis A | R1, T1, R2
+| AL8 ✓ | P5 service le plus proche | Depuis E, postes en A et D | A, 17,6 min
+| AL9 | P2 moins de remontées | E → D | T6 R2, 19,9 min (égalité à 1 remontée, la durée départage)
+| AL10 | P3 parcours de glisse | Depuis B, retour, 45 min au plus | R2 T4 T7 R3 T6 : 38,8 min, 3 pistes, 820 m
+| AL11 | P6 multicritère | D → A, (durée, niveau) | Front : T4 T6 T3 (23,0, noire) et T5 T6 T3 (23,6, rouge)
+## 3.4 Tests après modification de l'état du domaine
+|| 9,34,25,32
+| ID | Objectif | Données | Résultat attendu
+| EM1 ✓ | Fermer un tronçon | T4 fermé ; D → A | T5 T6 T3, 23,6 min
+| EM2 ✓ | Fermer une piste | Le Pic fermée ; D → A | T4 T7 L2 T3, 23,6 min
+| EM3 ✓ | Fermer une remontée | R2 fermée ; A → D | Aucun itinéraire
+| EM4 ✓ | Rouvrir | R2 rouverte ; A → D | R1 R2, 26,0 min
+| EM5 ✓ | Fermer un service | Poste de A fermé ; depuis E | D, 19,9 min
+| EM6 ✓ | Fermeture et capacité | R1 fermée | Flot vers le Grand Pic : 0
+## 3.5 Capacité et goulots (nouveau besoin)
+|| 9,34,25,32
+| ID | Objectif | Données | Résultat attendu
+| CA1 ✓ | Goulot | D1, vers le Grand Pic | 2000 skieurs/h ; goulot R1
+| CA2 ✓ | Remplacer | D1, R1 à 3000 | 2400 ; nouveaux goulots R2 et R3
+| CA3 ✓ | Doubler sans effet | D1, R2 doublée | 2000 ; goulot toujours R1
+| CA4 ✓ | Goulots multiples | D5, vers le col | 2000 ; goulots RE et RF
+| CA5 ✓ | Goulots successifs | D5, RD remplacée et RF doublée | 2800 vers le col
+| CA6 ✓ | Domaine réel | D6, vers les crêtes | 2800 ; goulots R7 et R15
+## 3.6 Tests d'intégration
+|| 9,34,25,32
+| ID | Objectif | Données | Résultat attendu
+| I1 | Chaîne fichier → graphe → algorithme | Charger D1, puis D → A | T4 T6 T3, 23,0 min
+| I2 | Vue remplaçable (MVC) | Vue de test sans console | Le contrôleur fonctionne sans modification ; la vue reçoit T4 T6 T3
+| I3 | État partagé entre sessions | Le gestionnaire ferme T4, puis l'usager cherche D → A | T5 T6 T3, sans redémarrer
+| I4 | Changer de domaine | D1 puis D6 | Les recherches suivantes portent sur D6
+## 3.7 Tests fonctionnels (cas d'utilisation)
+|| 9,34,25,32
+| ID | Objectif | Données | Résultat attendu
+| F1 | UC1 rechercher un itinéraire | Borne en A ; arrivée « sommet » | Liste de choix, puis étapes, durée et longueur
+| F2 | UC2 parcours de glisse | Depuis B, retour, 45 min | Parcours de AL10, nombre de descentes et dénivelé
+| F3 | UC3 fermer une piste | Le Pic | Confirmation demandée, puis état enregistré
+| F4 | UC4 accessibilité | Fermeture simulée de R1 | Zones Les Loges et Grand Pic inaccessibles ; domaine inchangé
+| F5 | UC5 charger un domaine | D2 | Refus avec les lignes fautives ; le domaine précédent reste actif
+| F6 | Authentification | 3 mots de passe faux | Refus, retour à l'accueil
+| F7 | F20 et F21 (capacité) | D6, remplacer R7 | Goulots R7 et R15, puis 4400 vers les crêtes
+## 3.8 Cas limites, données erronées, absence de solution
+|| 9,34,25,32
+| ID | Objectif | Données | Résultat attendu
+| CL1 ✓ | Aucune solution | D4, A → G | Aucun itinéraire, avec la cause
+| CL2 | Point inconnu | « Sommett » | Message et proposition « Sommet du Grand Pic »
+| CL3 | Saisie invalide | « abc », puis 99 dans un menu | Message, question reposée, pas d'arrêt
+| CL4 | Parcours impossible | Depuis B, 5 min au plus | Message et meilleur parcours approchant
+| CL5 | Départ isolé | D4, départ H | Message : impossible de partir de ce point
+| CL6 | Action sans effet | Fermer R2 déjà fermée | Message, aucun changement
+| CL7 | Domaine vide | Fichier avec la seule ligne DOMAINE | Avertissement, programme utilisable
+
+# Sources
+- [1] © contributeurs OpenStreetMap, données sous licence ODbL, extraites par l'API Overpass le 04/12/2026.
+- [2] Modèle numérique de terrain EU-DEM v1.1 (Copernicus), interrogé par le service OpenTopoData.

@@ -1,0 +1,53 @@
+# SnowRide - fichier de domaine (format v1, encodage UTF-8)
+# Une ligne = un élément. Champs séparés par « ; ». Lignes vides et lignes « # » ignorées.
+# Jeu D1 : domaine exemple des livrables 2 et 3 (6 points, 12 arcs).
+
+DOMAINE;Domaine exemple
+
+# ZONE;id;nom
+ZONE;Z1;Front de neige
+ZONE;Z2;Les Loges
+ZONE;Z3;Grand Pic
+
+# POINT;id;nom;altitude (m);type;zone
+POINT;A;Pied de station;1250;PIED_DE_STATION;Z1
+POINT;B;Les Loges;1850;GARE;Z2
+POINT;C;Croix des Sapins;1550;CROISEMENT;Z2
+POINT;D;Sommet du Grand Pic;2400;SOMMET;Z3
+POINT;E;Col de la Combe;2100;CROISEMENT;Z3
+POINT;F;Départ téléski;1830;GARE;Z2
+
+# PISTE;id;nom;niveau;type;état
+PISTE;P1;Les Sapins;BLEU;CLASSIQUE;OUVERTE
+PISTE;P2;Le Retour;VERT;CLASSIQUE;OUVERTE
+PISTE;P3;Le Couloir;NOIR;CLASSIQUE;OUVERTE
+PISTE;P4;Le Pic;ROUGE;CLASSIQUE;OUVERTE
+PISTE;P5;La Combe;BLEU;CLASSIQUE;OUVERTE
+
+# TRONCON;id;piste;origine;extrémité;longueur (m)   - dans l'ordre de la descente
+TRONCON;T1;P1;B;C;1400
+TRONCON;T2;P1;C;A;1600
+TRONCON;T3;P2;B;A;3200
+TRONCON;T4;P3;D;E;900
+TRONCON;T5;P4;D;E;1300
+TRONCON;T6;P4;E;B;1500
+TRONCON;T7;P5;E;F;1200
+
+# REMONTEE;id;nom;type;départ;arrivée;longueur (m);durée du trajet (min);débit (skieurs/h);état
+REMONTEE;R1;Télécabine des Loges;TELECABINE;A;B;2200;8;2000;OUVERTE
+REMONTEE;R2;Télésiège du Grand Pic;TELESIEGE;B;D;1800;9;1500;OUVERTE
+REMONTEE;R3;Téléski de la Combe;TELESKI;F;E;1100;6;900;OUVERTE
+
+# PIETON;id aller;id retour;point 1;point 2;longueur (m)   - crée deux arcs opposés
+PIETON;L1;L2;B;F;150
+
+# SERVICE;id;nom;type;point;état
+SERVICE;S1;Poste de secours du pied;POSTE_DE_SECOURS;A;OUVERT
+SERVICE;S2;Poste de secours du Grand Pic;POSTE_DE_SECOURS;D;OUVERT
+SERVICE;S3;Restaurant des Loges;RESTAURATION;B;OUVERT
+SERVICE;S4;Toilettes du pied;TOILETTES;A;OUVERT
+SERVICE;S5;Salle hors-sac;SALLE_HORS_SAC;A;OUVERT
+
+# BORNE;id;nom;point
+BORNE;BO1;Borne du pied des pistes;A
+BORNE;BO2;Borne des Loges;B
