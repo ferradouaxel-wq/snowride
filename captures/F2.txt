@@ -1,0 +1,61 @@
+Domaine « Domaine exemple » chargé : 6 points, 12 liaisons, 5 pistes, 3 remontées.
+
+=== SnowRide - Domaine exemple ===
+ 1. Usager (borne interactive)
+ 2. Gestionnaire du domaine
+ 0. Quitter
+Votre choix (0 à 2) : 1
+
+=== Choix de la borne ===
+ 1. Borne du pied des pistes - Pied de station
+ 2. Borne des Loges - Les Loges
+ 0. Retour
+Votre choix (0 à 2) : 2
+
+=== Votre niveau de ski ===
+ 1. Débutant
+ 2. Intermédiaire
+ 3. Confirmé
+ 4. Expert
+ 0. Intermédiaire (par défaut)
+Votre choix (0 à 4) : 2
+
+=== Borne SnowRide - vous êtes à : Les Loges (niveau intermédiaire) ===
+ 1. Rechercher un itinéraire
+ 2. Proposer un parcours de glisse
+ 3. Trouver le service le plus proche
+ 4. Comparer les itinéraires (durée / difficulté)
+ 5. Consulter le domaine
+ 6. Changer mon niveau de ski
+ 0. Retour à l'accueil
+Votre choix (0 à 6) : 2
+Durée maximale du parcours (minutes) : 45
+Revenir au point de départ à la fin ? (o/n) : o
+Ajouter des préférences (niveau maximal, remontées ou pistes à éviter) ? (o/n) : n
+
+=== Parcours de glisse proposé (45 min au plus) ===
+Départ : Les Loges
+ 1. R2   télésiège « Télésiège du Grand Pic »       -> Sommet du Grand Pic           13,0 min  (cumul  13,0)
+ 2. T4   piste Le Couloir (noire)                   -> Col de la Combe                5,4 min  (cumul  18,4)
+ 3. T7   piste La Combe (bleue)                     -> Départ téléski                 4,5 min  (cumul  22,9)
+ 4. R3   téléski « Téléski de la Combe »            -> Col de la Combe                9,0 min  (cumul  31,9)
+ 5. T6   piste Le Pic (rouge)                       -> Les Loges                      6,9 min  (cumul  38,8)
+Arrivée : Les Loges. Durée totale : 38,8 min ; 3 600 m de piste ; 820 m de dénivelé descendu ; 2 remontée(s).
+2 descente(s) sur 3 piste(s) différente(s).
+
+=== Borne SnowRide - vous êtes à : Les Loges (niveau intermédiaire) ===
+ 1. Rechercher un itinéraire
+ 2. Proposer un parcours de glisse
+ 3. Trouver le service le plus proche
+ 4. Comparer les itinéraires (durée / difficulté)
+ 5. Consulter le domaine
+ 6. Changer mon niveau de ski
+ 0. Retour à l'accueil
+Votre choix (0 à 6) : 0
+
+=== SnowRide - Domaine exemple ===
+ 1. Usager (borne interactive)
+ 2. Gestionnaire du domaine
+ 0. Quitter
+Votre choix (0 à 2) : 0
+Au revoir.

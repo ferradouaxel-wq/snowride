@@ -1,0 +1,26 @@
+Domaine « Domaine exemple » chargé : 6 points, 12 liaisons, 5 pistes, 3 remontées.
+
+=== SnowRide - Domaine exemple ===
+ 1. Usager (borne interactive)
+ 2. Gestionnaire du domaine
+ 0. Quitter
+Votre choix (0 à 2) : 2
+
+=== Connexion du gestionnaire ===
+Identifiant : admin
+Mot de passe : ********
+[!] Identifiant ou mot de passe incorrect (essai 1 sur 3).
+Identifiant : admin
+Mot de passe : ********
+[!] Identifiant ou mot de passe incorrect (essai 2 sur 3).
+Identifiant : admin
+Mot de passe : ********
+[!] Identifiant ou mot de passe incorrect (essai 3 sur 3).
+[!] Trop d'essais : retour à l'accueil.
+
+=== SnowRide - Domaine exemple ===
+ 1. Usager (borne interactive)
+ 2. Gestionnaire du domaine
+ 0. Quitter
+Votre choix (0 à 2) : 0
+Au revoir.

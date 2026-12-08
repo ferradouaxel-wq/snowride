@@ -1,0 +1,16 @@
+Domaine « Domaine vide » chargé : 0 points, 0 liaisons, 0 pistes, 0 remontées.
+  Avertissement : domaine vide : aucun point
+
+=== SnowRide - Domaine vide ===
+ 1. Usager (borne interactive)
+ 2. Gestionnaire du domaine
+ 0. Quitter
+Votre choix (0 à 2) : 1
+[!] Le domaine est vide : aucune recherche n'est possible. Chargez un autre domaine (gestionnaire).
+
+=== SnowRide - Domaine vide ===
+ 1. Usager (borne interactive)
+ 2. Gestionnaire du domaine
+ 0. Quitter
+Votre choix (0 à 2) : 0
+Au revoir.

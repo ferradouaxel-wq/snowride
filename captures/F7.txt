@@ -1,0 +1,129 @@
+Domaine « Le Lioran (Cantal) » chargé : 119 points, 198 liaisons, 91 pistes, 19 remontées.
+  Avertissement : domaine en 2 morceaux (non faiblement connexe)
+
+=== SnowRide - Le Lioran (Cantal) ===
+ 1. Usager (borne interactive)
+ 2. Gestionnaire du domaine
+ 0. Quitter
+Votre choix (0 à 2) : 2
+
+=== Connexion du gestionnaire ===
+Identifiant : admin
+Mot de passe : ********
+Bienvenue, admin.
+
+=== Gestion du domaine « Le Lioran (Cantal) » (admin) ===
+ 1. Rechercher un itinéraire
+ 2. Proposer un parcours de glisse
+ 3. Trouver le service le plus proche
+ 4. Comparer les itinéraires (durée / difficulté)
+ 5. Consulter le domaine
+ 6. Changer mon niveau de ski
+ 7. Ouvrir ou fermer une piste, un tronçon, une remontée ou un service
+ 8. Analyser l'accessibilité (avec fermetures simulées)
+ 9. Analyser les goulots (capacité des remontées)
+10. Simuler une amélioration de remontée
+11. Charger un autre domaine
+12. Sauvegarder le domaine
+ 0. Retour à l'accueil
+Votre choix (0 à 12) : 9
+
+=== Capacité : skieurs/h qui peuvent rejoindre chaque zone depuis le pied de station ===
++--------------------------+----------------------+--------------------------+
+| Zone                     | Débit maximal (sk/h) | Goulots (coupe minimale) |
++--------------------------+----------------------+--------------------------+
+| Mi-pente (1400 à 1650 m) | 9150                 | R3, R4, R7, R10, R11     |
+| Crêtes (plus de 1650 m)  | 2800                 | R7, R15                  |
++--------------------------+----------------------+--------------------------+
+I1 = nombre de zones dont la remontée est un goulot ; I2 = part des 9863 itinéraires les plus rapides qui l'empruntent ; I3 = gain total si son débit augmente de 500 sk/h.
++-----+------------------------------+-------+----+------+-------+
+| Id  | Remontée                     | Débit | I1 | I2   | I3    |
++-----+------------------------------+-------+----+------+-------+
+| R1  | Téléski Gare                 | 720   | 0  | 1 %  | 0     |
+| R2  | Télésiège Massebœuf          | 2000  | 0  | 6 %  | 0     |
+| R3  | Télésiège Rombière           | 1500  | 1  | 12 % | +500  |
+| R4  | Télésiège Buron du Baguet    | 3000  | 1  | 18 % | +500  |
+| R5  | Tapis ESF                    | 600   | 0  | 1 %  | 0     |
+| R6  | Télésiège Prairie            | 1500  | 0  | 33 % | 0     |
+| R7  | Téléphérique Plomb du Cantal | 800   | 2  | 1 %  | +1000 |
+| R8  | Tapis Mouflets               | 600   | 0  | 0 %  | 0     |
+| R9  | Tapis Débutants              | 600   | 0  | 2 %  | 0     |
+| R10 | Télésiège Remberter          | 2100  | 1  | 1 %  | +500  |
+| R11 | Télésiège Gardes             | 1750  | 1  | 3 %  | +500  |
+| R12 | Téléski Slalom               | 840   | 0  | 0 %  | 0     |
+| R13 | Téléski Jambe                | 900   | 0  | 4 %  | 0     |
+| R14 | Téléski Prat de Bouc         | 430   | 0  | 1 %  | 0     |
+| R15 | Télésiège Combe              | 2000  | 1  | 18 % | +500  |
+| R16 | Téléski Puy de Rocher 1      | 730   | 0  | 12 % | 0     |
+| R17 | Téléski Puy de Rocher 2      | 700   | 0  | 0 %  | 0     |
+| R18 | Télésiège Plomb du Cantal    | 2400  | 0  | 16 % | 0     |
+| R19 | Téléski Refuge               | 900   | 0  | 23 % | 0     |
++-----+------------------------------+-------+----+------+-------+
+
+=== Gestion du domaine « Le Lioran (Cantal) » (admin) ===
+ 1. Rechercher un itinéraire
+ 2. Proposer un parcours de glisse
+ 3. Trouver le service le plus proche
+ 4. Comparer les itinéraires (durée / difficulté)
+ 5. Consulter le domaine
+ 6. Changer mon niveau de ski
+ 7. Ouvrir ou fermer une piste, un tronçon, une remontée ou un service
+ 8. Analyser l'accessibilité (avec fermetures simulées)
+ 9. Analyser les goulots (capacité des remontées)
+10. Simuler une amélioration de remontée
+11. Charger un autre domaine
+12. Sauvegarder le domaine
+ 0. Retour à l'accueil
+Votre choix (0 à 12) : 10
+Remontée à améliorer (identifiant, vide pour terminer) : R7
+
+=== Stratégie pour téléphérique « Téléphérique Plomb du Cantal » (800 sk/h) ===
+ 1. Augmenter le débit
+ 2. Remplacer l'appareil
+ 3. Doubler (remontée parallèle)
+ 0. Annuler
+Votre choix (0 à 3) : 2
+
+=== Nouveau type ===
+ 1. Tapis
+ 2. Téléski
+ 3. Télésiège
+ 4. Télécabine
+ 5. Téléphérique
+ 0. Annuler
+Votre choix (0 à 5) : 4
+Débit (sk/h) : 2400
+Durée du trajet (min) : 6
+Ajouter une autre modification ? (o/n) : n
+
+=== Simulation : R7 remplacée (TELECABINE, 2400 skieurs/h) ===
++--------------------------+--------------+---------------+----------------------+
+| Zone                     | Avant (sk/h) | Après (sk/h)  | Nouveaux goulots     |
++--------------------------+--------------+---------------+----------------------+
+| Mi-pente (1400 à 1650 m) | 9150         | 10750 (+1600) | R3, R4, R7, R10, R11 |
+| Crêtes (plus de 1650 m)  | 2800         | 4400 (+1600)  | R7, R15              |
++--------------------------+--------------+---------------+----------------------+
+Simulation seulement : le domaine réel n'est pas modifié.
+
+=== Gestion du domaine « Le Lioran (Cantal) » (admin) ===
+ 1. Rechercher un itinéraire
+ 2. Proposer un parcours de glisse
+ 3. Trouver le service le plus proche
+ 4. Comparer les itinéraires (durée / difficulté)
+ 5. Consulter le domaine
+ 6. Changer mon niveau de ski
+ 7. Ouvrir ou fermer une piste, un tronçon, une remontée ou un service
+ 8. Analyser l'accessibilité (avec fermetures simulées)
+ 9. Analyser les goulots (capacité des remontées)
+10. Simuler une amélioration de remontée
+11. Charger un autre domaine
+12. Sauvegarder le domaine
+ 0. Retour à l'accueil
+Votre choix (0 à 12) : 0
+
+=== SnowRide - Le Lioran (Cantal) ===
+ 1. Usager (borne interactive)
+ 2. Gestionnaire du domaine
+ 0. Quitter
+Votre choix (0 à 2) : 0
+Au revoir.

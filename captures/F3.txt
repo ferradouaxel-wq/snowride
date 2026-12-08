@@ -1,0 +1,60 @@
+Domaine « Domaine exemple » chargé : 6 points, 12 liaisons, 5 pistes, 3 remontées.
+
+=== SnowRide - Domaine exemple ===
+ 1. Usager (borne interactive)
+ 2. Gestionnaire du domaine
+ 0. Quitter
+Votre choix (0 à 2) : 2
+
+=== Connexion du gestionnaire ===
+Identifiant : admin
+Mot de passe : ********
+Bienvenue, admin.
+
+=== Gestion du domaine « Domaine exemple » (admin) ===
+ 1. Rechercher un itinéraire
+ 2. Proposer un parcours de glisse
+ 3. Trouver le service le plus proche
+ 4. Comparer les itinéraires (durée / difficulté)
+ 5. Consulter le domaine
+ 6. Changer mon niveau de ski
+ 7. Ouvrir ou fermer une piste, un tronçon, une remontée ou un service
+ 8. Analyser l'accessibilité (avec fermetures simulées)
+ 9. Analyser les goulots (capacité des remontées)
+10. Simuler une amélioration de remontée
+11. Charger un autre domaine
+12. Sauvegarder le domaine
+ 0. Retour à l'accueil
+Votre choix (0 à 12) : 7
+Élément (identifiant ou nom de piste, remontée, service) : Le Pic
+
+=== Que faire de la piste Le Pic (rouge) ? ===
+ 1. Ouvrir
+ 2. Fermer
+ 0. Annuler
+Votre choix (0 à 2) : 2
+Confirmez-vous : fermer la piste Le Pic (rouge) ? (o/n) : o
+C'est fait : la piste Le Pic (rouge) est maintenant fermé(e). Les recherches en tiennent compte immédiatement.
+
+=== Gestion du domaine « Domaine exemple » (admin) ===
+ 1. Rechercher un itinéraire
+ 2. Proposer un parcours de glisse
+ 3. Trouver le service le plus proche
+ 4. Comparer les itinéraires (durée / difficulté)
+ 5. Consulter le domaine
+ 6. Changer mon niveau de ski
+ 7. Ouvrir ou fermer une piste, un tronçon, une remontée ou un service
+ 8. Analyser l'accessibilité (avec fermetures simulées)
+ 9. Analyser les goulots (capacité des remontées)
+10. Simuler une amélioration de remontée
+11. Charger un autre domaine
+12. Sauvegarder le domaine
+ 0. Retour à l'accueil
+Votre choix (0 à 12) : 0
+
+=== SnowRide - Domaine exemple ===
+ 1. Usager (borne interactive)
+ 2. Gestionnaire du domaine
+ 0. Quitter
+Votre choix (0 à 2) : 0
+Au revoir.

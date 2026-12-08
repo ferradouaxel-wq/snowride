@@ -1,4 +1,4 @@
-# Compile puis lance SnowRide en console.
+﻿# Compile puis lance SnowRide en console.
 # Usage : powershell -ExecutionPolicy Bypass -File lancer.ps1 [fichier de domaine]
 param([string]$domaine = "domaine_exemple.txt")
 Set-Location $PSScriptRoot

@@ -1,0 +1,61 @@
+Domaine « Domaine exemple » chargé : 6 points, 12 liaisons, 5 pistes, 3 remontées.
+
+=== SnowRide - Domaine exemple ===
+ 1. Usager (borne interactive)
+ 2. Gestionnaire du domaine
+ 0. Quitter
+Votre choix (0 à 2) : 2
+
+=== Connexion du gestionnaire ===
+Identifiant : admin
+Mot de passe : ********
+Bienvenue, admin.
+
+=== Gestion du domaine « Domaine exemple » (admin) ===
+ 1. Rechercher un itinéraire
+ 2. Proposer un parcours de glisse
+ 3. Trouver le service le plus proche
+ 4. Comparer les itinéraires (durée / difficulté)
+ 5. Consulter le domaine
+ 6. Changer mon niveau de ski
+ 7. Ouvrir ou fermer une piste, un tronçon, une remontée ou un service
+ 8. Analyser l'accessibilité (avec fermetures simulées)
+ 9. Analyser les goulots (capacité des remontées)
+10. Simuler une amélioration de remontée
+11. Charger un autre domaine
+12. Sauvegarder le domaine
+ 0. Retour à l'accueil
+Votre choix (0 à 12) : 8
+Point de départ (nom ou partie du nom, ? pour la liste, vide pour annuler) : Pied
+  -> Pied de station
+Fermetures à simuler (identifiants ou noms séparés par des virgules, vide = aucune) : R1
+
+=== Accessibilité depuis Pied de station (fermeture simulée : la remontée Télécabine des Loges) ===
+Points accessibles : 1 sur 6 ; points d'où l'on peut revenir ici : 6.
+Zones inaccessibles : Les Loges, Grand Pic.
+Points atteints : Pied de station.
+Liaisons critiques (leur fermeture couperait l'accès à des points) : aucune.
+Simulation seulement : le domaine réel n'est pas modifié.
+
+=== Gestion du domaine « Domaine exemple » (admin) ===
+ 1. Rechercher un itinéraire
+ 2. Proposer un parcours de glisse
+ 3. Trouver le service le plus proche
+ 4. Comparer les itinéraires (durée / difficulté)
+ 5. Consulter le domaine
+ 6. Changer mon niveau de ski
+ 7. Ouvrir ou fermer une piste, un tronçon, une remontée ou un service
+ 8. Analyser l'accessibilité (avec fermetures simulées)
+ 9. Analyser les goulots (capacité des remontées)
+10. Simuler une amélioration de remontée
+11. Charger un autre domaine
+12. Sauvegarder le domaine
+ 0. Retour à l'accueil
+Votre choix (0 à 12) : 0
+
+=== SnowRide - Domaine exemple ===
+ 1. Usager (borne interactive)
+ 2. Gestionnaire du domaine
+ 0. Quitter
+Votre choix (0 à 2) : 0
+Au revoir.

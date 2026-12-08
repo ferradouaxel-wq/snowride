@@ -1,0 +1,12 @@
+Domaine « Domaine exemple » chargé : 6 points, 12 liaisons, 5 pistes, 3 remontées.
+
+=== SnowRide - Domaine exemple ===
+ 1. Usager (borne interactive)
+ 2. Gestionnaire du domaine
+ 0. Quitter
+Votre choix (0 à 2) : abc
+[!] « abc » n'est pas un numéro : tapez un nombre de 0 à 2.
+Votre choix (0 à 2) : 99
+[!] Choix « 99 » hors de la liste : tapez un nombre de 0 à 2.
+Votre choix (0 à 2) : 0
+Au revoir.

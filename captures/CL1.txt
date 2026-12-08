@@ -1,0 +1,66 @@
+Domaine « Test non connexe » chargé : 5 points, 4 liaisons, 2 pistes, 2 remontées.
+  Avertissement : domaine en 3 morceaux (non faiblement connexe)
+  Avertissement : point isolé : H (Cabane isolée)
+
+=== SnowRide - Test non connexe ===
+ 1. Usager (borne interactive)
+ 2. Gestionnaire du domaine
+ 0. Quitter
+Votre choix (0 à 2) : 2
+
+=== Connexion du gestionnaire ===
+Identifiant : admin
+Mot de passe : ********
+Bienvenue, admin.
+
+=== Gestion du domaine « Test non connexe » (admin) ===
+ 1. Rechercher un itinéraire
+ 2. Proposer un parcours de glisse
+ 3. Trouver le service le plus proche
+ 4. Comparer les itinéraires (durée / difficulté)
+ 5. Consulter le domaine
+ 6. Changer mon niveau de ski
+ 7. Ouvrir ou fermer une piste, un tronçon, une remontée ou un service
+ 8. Analyser l'accessibilité (avec fermetures simulées)
+ 9. Analyser les goulots (capacité des remontées)
+10. Simuler une amélioration de remontée
+11. Charger un autre domaine
+12. Sauvegarder le domaine
+ 0. Retour à l'accueil
+Votre choix (0 à 12) : 1
+Point de départ (nom ou partie du nom, ? pour la liste, vide pour annuler) : Pied ouest
+  -> Pied ouest
+Point d'arrivée (nom ou partie du nom, ? pour la liste, vide pour annuler) : Sommet est
+  -> Sommet est
+
+=== Critère ===
+ 1. Le plus rapide
+ 2. Le moins de remontées
+ 3. Le plus court en distance
+ 0. Le plus rapide
+Votre choix (0 à 3) : 1
+Ajouter des préférences (niveau maximal, remontées ou pistes à éviter) ? (o/n) : n
+[!] Aucun itinéraire de Pied ouest à Sommet est : ces deux points ne sont pas reliés dans le domaine (secteurs séparés).
+
+=== Gestion du domaine « Test non connexe » (admin) ===
+ 1. Rechercher un itinéraire
+ 2. Proposer un parcours de glisse
+ 3. Trouver le service le plus proche
+ 4. Comparer les itinéraires (durée / difficulté)
+ 5. Consulter le domaine
+ 6. Changer mon niveau de ski
+ 7. Ouvrir ou fermer une piste, un tronçon, une remontée ou un service
+ 8. Analyser l'accessibilité (avec fermetures simulées)
+ 9. Analyser les goulots (capacité des remontées)
+10. Simuler une amélioration de remontée
+11. Charger un autre domaine
+12. Sauvegarder le domaine
+ 0. Retour à l'accueil
+Votre choix (0 à 12) : 0
+
+=== SnowRide - Test non connexe ===
+ 1. Usager (borne interactive)
+ 2. Gestionnaire du domaine
+ 0. Quitter
+Votre choix (0 à 2) : 0
+Au revoir.

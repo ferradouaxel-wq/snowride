@@ -1,0 +1,64 @@
+Domaine « Domaine exemple » chargé : 6 points, 12 liaisons, 5 pistes, 3 remontées.
+
+=== SnowRide - Domaine exemple ===
+ 1. Usager (borne interactive)
+ 2. Gestionnaire du domaine
+ 0. Quitter
+Votre choix (0 à 2) : 1
+
+=== Choix de la borne ===
+ 1. Borne du pied des pistes - Pied de station
+ 2. Borne des Loges - Les Loges
+ 0. Retour
+Votre choix (0 à 2) : 1
+
+=== Votre niveau de ski ===
+ 1. Débutant
+ 2. Intermédiaire
+ 3. Confirmé
+ 4. Expert
+ 0. Intermédiaire (par défaut)
+Votre choix (0 à 4) : 2
+
+=== Borne SnowRide - vous êtes à : Pied de station (niveau intermédiaire) ===
+ 1. Rechercher un itinéraire
+ 2. Proposer un parcours de glisse
+ 3. Trouver le service le plus proche
+ 4. Comparer les itinéraires (durée / difficulté)
+ 5. Consulter le domaine
+ 6. Changer mon niveau de ski
+ 0. Retour à l'accueil
+Votre choix (0 à 6) : 1
+Point d'arrivée (nom ou partie du nom, ? pour la liste, vide pour annuler) : sommet
+  -> Sommet du Grand Pic
+
+=== Critère ===
+ 1. Le plus rapide
+ 2. Le moins de remontées
+ 3. Le plus court en distance
+ 0. Le plus rapide
+Votre choix (0 à 3) : 1
+Ajouter des préférences (niveau maximal, remontées ou pistes à éviter) ? (o/n) : n
+
+=== Itinéraire le plus rapide : Pied de station -> Sommet du Grand Pic ===
+Départ : Pied de station
+ 1. R1   télécabine « Télécabine des Loges »        -> Les Loges                     13,0 min  (cumul  13,0)
+ 2. R2   télésiège « Télésiège du Grand Pic »       -> Sommet du Grand Pic           13,0 min  (cumul  26,0)
+Arrivée : Sommet du Grand Pic. Durée totale : 26,0 min ; 0 m de piste ; 0 m de dénivelé descendu ; 2 remontée(s).
+
+=== Borne SnowRide - vous êtes à : Pied de station (niveau intermédiaire) ===
+ 1. Rechercher un itinéraire
+ 2. Proposer un parcours de glisse
+ 3. Trouver le service le plus proche
+ 4. Comparer les itinéraires (durée / difficulté)
+ 5. Consulter le domaine
+ 6. Changer mon niveau de ski
+ 0. Retour à l'accueil
+Votre choix (0 à 6) : 0
+
+=== SnowRide - Domaine exemple ===
+ 1. Usager (borne interactive)
+ 2. Gestionnaire du domaine
+ 0. Quitter
+Votre choix (0 à 2) : 0
+Au revoir.

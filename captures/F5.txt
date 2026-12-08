@@ -1,0 +1,71 @@
+Domaine « Domaine exemple » chargé : 6 points, 12 liaisons, 5 pistes, 3 remontées.
+
+=== SnowRide - Domaine exemple ===
+ 1. Usager (borne interactive)
+ 2. Gestionnaire du domaine
+ 0. Quitter
+Votre choix (0 à 2) : 2
+
+=== Connexion du gestionnaire ===
+Identifiant : admin
+Mot de passe : ********
+Bienvenue, admin.
+
+=== Gestion du domaine « Domaine exemple » (admin) ===
+ 1. Rechercher un itinéraire
+ 2. Proposer un parcours de glisse
+ 3. Trouver le service le plus proche
+ 4. Comparer les itinéraires (durée / difficulté)
+ 5. Consulter le domaine
+ 6. Changer mon niveau de ski
+ 7. Ouvrir ou fermer une piste, un tronçon, une remontée ou un service
+ 8. Analyser l'accessibilité (avec fermetures simulées)
+ 9. Analyser les goulots (capacité des remontées)
+10. Simuler une amélioration de remontée
+11. Charger un autre domaine
+12. Sauvegarder le domaine
+ 0. Retour à l'accueil
+Votre choix (0 à 12) : 11
+
+=== Domaine à charger ===
+ 1. domaine_deux_vallees.txt
+ 2. domaine_exemple.txt
+ 3. domaine_lioran.txt
+ 4. test_erreurs_format.txt
+ 5. test_incoherences.txt
+ 6. test_non_connexe.txt
+ 7. Autre fichier (saisir le chemin)
+ 0. Annuler
+Votre choix (0 à 7) : 7
+Chemin du fichier : test_erreurs_format.txt
+[!] Fichier refusé (format incorrect : 6 erreur(s)) :
+[!]   ligne 7 : altitude « deux mille » n'est pas un entier
+[!]   ligne 9 : POINT attend 6 champs, 5 trouvés
+[!]   ligne 11 : point « A » déjà défini
+[!]   ligne 13 : type de ligne inconnu « TELESKI »
+[!]   ligne 15 : niveau « VIOLET » inconnu (attendu : VERT, BLEU, ROUGE, NOIR)
+[!]   ligne 17 : débit « beaucoup » n'est pas un entier
+Le domaine « Domaine exemple » reste actif.
+
+=== Gestion du domaine « Domaine exemple » (admin) ===
+ 1. Rechercher un itinéraire
+ 2. Proposer un parcours de glisse
+ 3. Trouver le service le plus proche
+ 4. Comparer les itinéraires (durée / difficulté)
+ 5. Consulter le domaine
+ 6. Changer mon niveau de ski
+ 7. Ouvrir ou fermer une piste, un tronçon, une remontée ou un service
+ 8. Analyser l'accessibilité (avec fermetures simulées)
+ 9. Analyser les goulots (capacité des remontées)
+10. Simuler une amélioration de remontée
+11. Charger un autre domaine
+12. Sauvegarder le domaine
+ 0. Retour à l'accueil
+Votre choix (0 à 12) : 0
+
+=== SnowRide - Domaine exemple ===
+ 1. Usager (borne interactive)
+ 2. Gestionnaire du domaine
+ 0. Quitter
+Votre choix (0 à 2) : 0
+Au revoir.
