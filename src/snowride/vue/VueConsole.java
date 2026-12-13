@@ -88,20 +88,6 @@ public class VueConsole implements Vue {
     }
 
     @Override
-    public double lireNombre(String question, double min, double max) {
-        while (true) {
-            String s = lireTexte(question).replace(',', '.');
-            try {
-                double x = Double.parseDouble(s);
-                if (x >= min && x <= max) return x;
-                afficherErreur("Valeur hors limites : entre " + nombre(min) + " et " + nombre(max) + ".");
-            } catch (NumberFormatException e) {
-                afficherErreur("« " + s + " » n'est pas un nombre.");
-            }
-        }
-    }
-
-    @Override
     public boolean confirmer(String question) {
         while (true) {
             String s = lireTexte(question + " (o/n)").toLowerCase(Locale.ROOT);
@@ -148,13 +134,8 @@ public class VueConsole implements Vue {
                     l.description(), l.getExtremite().getNom(), d, cumul);
         }
         sortie.printf(Locale.FRANCE, "Arrivée : %s. Durée totale : %.1f min ; %s m de piste ; %s m de dénivelé descendu ; %d remontée(s).%n",
-                chemin.getArrivee().getNom(), cumul, nombre(chemin.longueurPistes()), nombre(chemin.denivele()), chemin.nbRemontees());
+                chemin.getArrivee().getNom(), cumul, Vue.nombre(chemin.longueurPistes()), Vue.nombre(chemin.denivele()), chemin.nbRemontees());
         if (chemin instanceof ParcoursDeGlisse p)
             sortie.printf("%d descente(s) sur %d piste(s) différente(s).%n", p.nbDescentes(), p.nbPistesDistinctes());
-    }
-
-    private static String nombre(double x) {
-        return x == Math.rint(x) ? String.format(Locale.FRANCE, "%,d", (long) x).replace(' ', ' ').replace(' ', ' ')
-                : String.format(Locale.FRANCE, "%.1f", x);
     }
 }

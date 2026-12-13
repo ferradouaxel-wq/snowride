@@ -5,6 +5,7 @@ import snowride.modele.NiveauSkieur;
 import snowride.modele.ParametresDuree;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Affichage et saisie, sans logique métier (patron MVC). Le contrôleur ne connaît que cette interface :
@@ -40,7 +41,18 @@ public interface Vue {
     String lireMotDePasse(String question);
 
     /** Lit un nombre entre min et max ; repose la question tant que la saisie est invalide. */
-    double lireNombre(String question, double min, double max);
+    default double lireNombre(String question, double min, double max) {
+        while (true) {
+            String s = lireTexte(question).replace(',', '.');
+            try {
+                double x = Double.parseDouble(s);
+                if (x >= min && x <= max) return x;
+                afficherErreur("Valeur hors limites : entre " + nombre(min) + " et " + nombre(max) + ".");
+            } catch (NumberFormatException e) {
+                afficherErreur("« " + s + " » n'est pas un nombre.");
+            }
+        }
+    }
 
     /** Pose une question fermée ; vrai si l'utilisateur répond oui. */
     boolean confirmer(String question);
@@ -50,4 +62,10 @@ public interface Vue {
 
     /** Affiche les étapes d'un itinéraire ou d'un parcours, puis ses totaux, pour un skieur de ce niveau. */
     void afficherChemin(String titre, Chemin chemin, NiveauSkieur niveau, ParametresDuree parametres);
+
+    /** Écrit un nombre à la française : 1 150 ou 0,5. */
+    static String nombre(double x) {
+        return x == Math.rint(x) ? String.format(Locale.FRANCE, "%,d", (long) x).replace(' ', ' ').replace(' ', ' ')
+                : String.format(Locale.FRANCE, "%.1f", x);
+    }
 }
