@@ -8,9 +8,9 @@ public enum Niveau {
 
     Niveau(String libelle) { this.libelle = libelle; }
 
-    /** @return le nom de la couleur au féminin (« piste rouge »). */
+    /** Le nom de la couleur au féminin (« piste rouge »). */
     public String libelle() { return libelle; }
 
-    /** @return vrai si ce niveau ne dépasse pas {@code max}. */
+    /** Vrai si ce niveau ne dépasse pas {@code max}. */
     public boolean auPlus(Niveau max) { return compareTo(max) <= 0; }
 }

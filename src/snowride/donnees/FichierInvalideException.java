@@ -10,15 +10,12 @@ public class FichierInvalideException extends Exception {
     private static final long serialVersionUID = 1L;
     private final transient List<String> erreurs;
 
-    /**
-     * @param resume  phrase de résumé
-     * @param erreurs détail des erreurs (« ligne 7 : ... »)
-     */
+    /** Crée l'exception : une phrase de résumé et le détail des erreurs (« ligne 7 : ... »). */
     public FichierInvalideException(String resume, List<String> erreurs) {
         super(resume + " : " + erreurs.size() + " erreur(s)");
         this.erreurs = List.copyOf(erreurs);
     }
 
-    /** @return la liste des erreurs, dans l'ordre du fichier */
+    /** La liste des erreurs, dans l'ordre du fichier. */
     public List<String> getErreurs() { return erreurs; }
 }

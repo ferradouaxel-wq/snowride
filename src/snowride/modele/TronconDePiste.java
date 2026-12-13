@@ -1,19 +1,11 @@
 package snowride.modele;
 
-import java.util.Map;
-
 /** Portion de piste entre deux points ; elle descend toujours. */
 public class TronconDePiste extends Liaison {
     private final Piste piste;
     private boolean ouvert = true;
 
-    /**
-     * @param id        identifiant unique
-     * @param piste     piste à laquelle appartient le tronçon
-     * @param origine   point haut
-     * @param extremite point bas
-     * @param longueur  longueur en mètres
-     */
+    /** Crée un tronçon ouvert, du point haut vers le point bas. */
     public TronconDePiste(String id, Piste piste, Point origine, Point extremite, double longueur) {
         super(id, origine, extremite, longueur);
         this.piste = piste;
@@ -21,9 +13,8 @@ public class TronconDePiste extends Liaison {
 
     public Piste getPiste() { return piste; }
 
-    /** @return l'état propre du tronçon (indépendamment de sa piste). */
+    /** État propre du tronçon, indépendamment de sa piste. */
     public boolean estOuvert() { return ouvert; }
-
     public void setOuvert(boolean ouvert) { this.ouvert = ouvert; }
 
     /** Un tronçon est praticable si lui-même et sa piste sont ouverts. */
@@ -41,12 +32,12 @@ public class TronconDePiste extends Liaison {
     public long capacite() { return estPraticable() ? CAPACITE_INFINIE : 0; }
 
     @Override
-    public String description() { return "piste " + piste.getNom() + " (" + piste.getNiveau().libelle() + ")"; }
+    public String description() { return "piste " + piste; }
 
     @Override
-    Liaison copier(Map<Point, Point> points, Map<Piste, Piste> pistes) {
-        TronconDePiste t = new TronconDePiste(getId(), pistes.get(piste), points.get(getOrigine()),
-                points.get(getExtremite()), getLongueur());
+    Liaison copier(DomaineSkiable d) {
+        TronconDePiste t = new TronconDePiste(getId(), d.getPiste(piste.getId()), d.getPoint(getOrigine().getId()),
+                d.getPoint(getExtremite().getId()), getLongueur());
         t.ouvert = ouvert;
         return t;
     }

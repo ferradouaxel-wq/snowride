@@ -20,9 +20,7 @@ public final class Main {
 
     private Main() { }
 
-    /**
-     * @param args dossier des données, fichier de domaine, option --echo
-     */
+    /** Lance le programme ; args : dossier des données, fichier de domaine, option --echo. */
     public static void main(String[] args) {
         String dossier = "donnees", domaine = "domaine_exemple.txt";
         boolean echo = false;

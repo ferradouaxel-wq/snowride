@@ -12,13 +12,7 @@ public class Point {
     private final Zone zone;
     private int indice = -1;
 
-    /**
-     * @param id       identifiant unique
-     * @param nom      nom affiché
-     * @param altitude altitude en mètres
-     * @param type     type du point
-     * @param zone     zone qui contient le point
-     */
+    /** Crée un point ; l'altitude est en mètres. */
     public Point(String id, String nom, int altitude, TypePoint type, Zone zone) {
         this.id = id;
         this.nom = nom;
@@ -28,20 +22,11 @@ public class Point {
     }
 
     public String getId() { return id; }
-
     public String getNom() { return nom; }
-
     public int getAltitude() { return altitude; }
-
     public TypePoint getType() { return type; }
-
     public Zone getZone() { return zone; }
-
-    /** @return l'indice du sommet dans le graphe (0 à n - 1). */
     public int getIndice() { return indice; }
 
     void setIndice(int indice) { this.indice = indice; }
-
-    @Override
-    public String toString() { return nom + " (" + id + ", " + altitude + " m)"; }
 }

@@ -1,12 +1,6 @@
 package snowride.algo;
 
-import snowride.modele.Critere;
-import snowride.modele.Graphe;
-import snowride.modele.Itineraire;
-import snowride.modele.Niveau;
-import snowride.modele.NiveauSkieur;
-import snowride.modele.ParametresDuree;
-import snowride.modele.Point;
+import snowride.modele.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,15 +18,7 @@ public final class Multicritere {
 
     private Multicritere() { }
 
-    /**
-     * @param g          graphe
-     * @param parametres paramètres de durée
-     * @param niveau     niveau du skieur
-     * @param s          départ
-     * @param t          arrivée
-     * @param base       graphe partiel de départ (G_ouv ou G_c)
-     * @return le front de Pareto, du plus rapide au plus facile (vide si aucun itinéraire)
-     */
+    /** Front de Pareto de s à t dans le graphe partiel « base », du plus rapide au plus facile (vide si aucun itinéraire). */
     public static List<Itineraire> frontPareto(Graphe g, ParametresDuree parametres, NiveauSkieur niveau,
                                                Point s, Point t, FiltreLiaison base) {
         Dijkstra dj = new Dijkstra(g, parametres, niveau);

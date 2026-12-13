@@ -5,7 +5,12 @@ import snowride.modele.ParametresDuree;
 import snowride.modele.ProfilUsager;
 import snowride.vue.Vue;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Session d'un acteur : le menu de ses actions et leur exécution. Le domaine est toujours lu auprès du
@@ -16,35 +21,26 @@ public abstract class Session {
     protected final Vue vue;
     protected final ProfilUsager profil;
 
-    /**
-     * @param controleur contrôleur principal
-     * @param profil     profil (niveau) utilisé pour les durées
-     */
+    /** Crée une session ; le profil (niveau) sert au calcul des durées. */
     protected Session(ControleurPrincipal controleur, ProfilUsager profil) {
         this.controleur = controleur;
         this.vue = controleur.getVue();
         this.profil = profil;
     }
 
-    /** @return le titre du menu */
+    /** Le titre du menu. */
     protected abstract String titre();
 
-    /** @return les libellés des actions, numérotées à partir de 1 */
+    /** Les libellés des actions, numérotées à partir de 1. */
     protected abstract List<String> options();
 
-    /**
-     * Exécute une action du menu.
-     *
-     * @param choix numéro de l'action (1 à n)
-     */
+    /** Exécute l'action de ce numéro (1 à n). */
     public abstract void executer(int choix);
 
     /** Boucle du menu, jusqu'au choix 0. Une erreur dans une action est affichée sans arrêter le programme. */
     public void lancer() {
         while (true) {
-            List<String> o = options();
-            vue.afficherMenu(titre(), o, "Retour à l'accueil");
-            int c = vue.lireChoix(0, o.size());
+            int c = vue.choisir(titre(), options(), "Retour à l'accueil");
             if (c == 0) return;
             try {
                 executer(c);
@@ -54,9 +50,22 @@ public abstract class Session {
         }
     }
 
-    /** @return le domaine actif */
     protected DomaineSkiable domaine() { return controleur.getDomaine(); }
 
-    /** @return les paramètres de durée */
     protected ParametresDuree parametres() { return controleur.getParametres(); }
+
+    // ------------------------------------------------------------------ outils de texte
+
+    /** Met en forme un texte avec des nombres à la française (26,0). */
+    protected static String format(String modele, Object... valeurs) { return String.format(Locale.FRANCE, modele, valeurs); }
+
+    /** Découpe une saisie « a, b, c » et ignore les morceaux vides. */
+    protected static List<String> decouper(String saisie) {
+        return Stream.of(saisie.split(",")).map(String::strip).filter(x -> !x.isEmpty()).toList();
+    }
+
+    /** Écrit une liste « a, b, c », ou « aucune » si elle est vide ; nom donne le texte de chaque élément. */
+    protected static <T> String enumerer(Collection<T> liste, Function<? super T, String> nom) {
+        return liste.isEmpty() ? "aucune" : liste.stream().map(nom).collect(Collectors.joining(", "));
+    }
 }

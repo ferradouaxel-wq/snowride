@@ -8,36 +8,21 @@ import java.util.HexFormat;
 /** Compte d'un gestionnaire du domaine ; seule l'empreinte SHA-256 du mot de passe est conservée. */
 public class Gestionnaire {
     private final String identifiant;
-    private final String empreinte;
+    private final byte[] empreinte;
 
-    /**
-     * @param identifiant identifiant de connexion
-     * @param empreinte   empreinte SHA-256 du mot de passe, en hexadécimal
-     */
+    /** Crée un compte à partir de l'empreinte SHA-256 du mot de passe, en hexadécimal. */
     public Gestionnaire(String identifiant, String empreinte) {
         this.identifiant = identifiant;
-        this.empreinte = empreinte.toLowerCase();
+        this.empreinte = HexFormat.of().parseHex(empreinte);
     }
 
     public String getIdentifiant() { return identifiant; }
 
-    /**
-     * @param motDePasse mot de passe saisi
-     * @return vrai si son empreinte est celle du compte
-     */
+    /** Vrai si l'empreinte du mot de passe saisi est celle du compte. */
     public boolean verifier(String motDePasse) {
-        return MessageDigest.isEqual(empreinte(motDePasse).getBytes(StandardCharsets.US_ASCII),
-                empreinte.getBytes(StandardCharsets.US_ASCII));
-    }
-
-    /**
-     * @param motDePasse texte à hacher
-     * @return l'empreinte SHA-256 en hexadécimal minuscule
-     */
-    public static String empreinte(String motDePasse) {
         try {
-            byte[] h = MessageDigest.getInstance("SHA-256").digest(motDePasse.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(h);
+            byte[] saisie = MessageDigest.getInstance("SHA-256").digest(motDePasse.getBytes(StandardCharsets.UTF_8));
+            return MessageDigest.isEqual(saisie, empreinte);
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 indisponible", e);
         }

@@ -4,10 +4,9 @@ package snowride.modele;
 public class ProfilUsager {
     private NiveauSkieur niveau;
 
-    /** @param niveau niveau du skieur */
+    /** Crée un profil. */
     public ProfilUsager(NiveauSkieur niveau) { this.niveau = niveau; }
 
     public NiveauSkieur getNiveau() { return niveau; }
-
     public void setNiveau(NiveauSkieur niveau) { this.niveau = niveau; }
 }

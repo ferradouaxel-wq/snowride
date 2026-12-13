@@ -1,18 +1,13 @@
 package snowride.modele;
 
-/** Critère optimisé par une recherche d'itinéraire. */
+/** Critère optimisé par une recherche d'itinéraire ; à égalité, la durée départage. */
 public enum Critere {
-    /** Le plus rapide. */
-    DUREE("le plus rapide"),
-    /** Le moins de remontées ; à égalité, le plus rapide. */
-    REMONTEES("le moins de remontées"),
-    /** Le moins de distance parcourue ; à égalité, le plus rapide. */
-    DISTANCE("le plus court en distance");
+    DUREE("le plus rapide"), REMONTEES("le moins de remontées"), DISTANCE("le plus court en distance");
 
     private final String libelle;
 
     Critere(String libelle) { this.libelle = libelle; }
 
-    /** @return la description du critère. */
+    /** Description du critère. */
     public String libelle() { return libelle; }
 }

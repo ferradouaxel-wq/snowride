@@ -15,11 +15,7 @@ public class Graphe {
     private final List<List<Liaison>> pred = new ArrayList<>();
     private int nbArcs;
 
-    /**
-     * Ajoute un sommet et lui donne l'indice suivant.
-     *
-     * @param p point à ajouter
-     */
+    /** Ajoute un sommet et lui donne l'indice suivant. */
     public void ajouterSommet(Point p) {
         p.setIndice(sommets.size());
         sommets.add(p);
@@ -27,11 +23,7 @@ public class Graphe {
         pred.add(new ArrayList<>());
     }
 
-    /**
-     * Ajoute un arc : O(1).
-     *
-     * @param l liaison dont l'origine et l'extrémité sont déjà des sommets du graphe
-     */
+    /** Ajoute un arc en O(1) ; ses deux points doivent déjà être des sommets du graphe. */
     public void ajouterArc(Liaison l) {
         verifierSommet(l.getOrigine());
         verifierSommet(l.getExtremite());
@@ -46,17 +38,14 @@ public class Graphe {
             throw new IllegalArgumentException("le point " + p.getId() + " n'est pas un sommet de ce graphe");
     }
 
-    /** @return les arcs sortants du sommet d'indice i. */
+    /** Arcs sortants du sommet d'indice i. */
     public List<Liaison> successeurs(int i) { return Collections.unmodifiableList(succ.get(i)); }
 
-    /** @return les arcs entrants du sommet d'indice i. */
+    /** Arcs entrants du sommet d'indice i. */
     public List<Liaison> predecesseurs(int i) { return Collections.unmodifiableList(pred.get(i)); }
 
-    /** @return le point d'indice i. */
+    /** Point d'indice i. */
     public Point sommet(int i) { return sommets.get(i); }
-
-    /** @return la liste des sommets, dans l'ordre des indices. */
-    public List<Point> getSommets() { return Collections.unmodifiableList(sommets); }
 
     public int nbSommets() { return sommets.size(); }
 

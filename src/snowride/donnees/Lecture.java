@@ -17,11 +17,7 @@ final class Lecture {
         String type() { return champs[0]; }
     }
 
-    /**
-     * Lit un fichier UTF-8 et renvoie ses lignes utiles (les lignes vides et « # » sont ignorées).
-     *
-     * @throws IOException si le fichier est introuvable ou illisible
-     */
+    /** Lit un fichier UTF-8 et renvoie ses lignes utiles (les lignes vides et « # » sont ignorées). */
     static List<Ligne> lignes(Path fichier) throws IOException {
         List<String> brutes = Files.readAllLines(fichier, StandardCharsets.UTF_8);
         List<Ligne> l = new ArrayList<>();

@@ -1,15 +1,6 @@
 package snowride.algo;
 
-import snowride.modele.Critere;
-import snowride.modele.CriteresRecherche;
-import snowride.modele.Graphe;
-import snowride.modele.Liaison;
-import snowride.modele.NiveauSkieur;
-import snowride.modele.ParametresDuree;
-import snowride.modele.ParcoursDeGlisse;
-import snowride.modele.Piste;
-import snowride.modele.Point;
-import snowride.modele.TronconDePiste;
+import snowride.modele.*;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -49,11 +40,7 @@ public class RechercheParcours {
     private long etapes;
     private boolean tronquee;
 
-    /**
-     * @param g          graphe
-     * @param parametres paramètres de durée
-     * @param niveau     niveau du skieur
-     */
+    /** Crée une recherche dans le graphe g, pour un skieur de ce niveau. */
     public RechercheParcours(Graphe g, ParametresDuree parametres, NiveauSkieur niveau) {
         this.g = g;
         this.parametres = parametres;
@@ -61,9 +48,8 @@ public class RechercheParcours {
     }
 
     /**
-     * @param s        point de départ
-     * @param criteres préférences (niveau max, remontées exclues, pistes évitées), durée maximale, retour au départ
-     * @return le meilleur parcours trouvé (au moins une descente), ou null s'il n'y en a aucun
+     * Meilleur parcours depuis s (au moins une descente) selon les critères : préférences, durée maximale, retour au départ.
+     * Renvoie null s'il n'y en a aucun.
      */
     public ParcoursDeGlisse meilleurParcours(Point s, CriteresRecherche criteres) {
         filtre = FiltreLiaison.selon(criteres);
@@ -83,9 +69,10 @@ public class RechercheParcours {
         return meilleur == null ? null : new ParcoursDeGlisse(s, meilleur, meilleureDuree);
     }
 
-    /** @return vrai si la dernière recherche a atteint {@link #LIMITE_ETAPES} (résultat possiblement non optimal) */
+    /** Vrai si la dernière recherche a atteint {@link #LIMITE_ETAPES} (résultat possiblement non optimal). */
     public boolean estTronquee() { return tronquee; }
 
+    /** Prolonge le chemin en cours depuis u par toutes les liaisons possibles (recherche en profondeur). */
     private void explorer(Point u, double duree, int denivele) {
         if (!chemin.isEmpty() && !usages.isEmpty() && (!retour || u == depart)) evaluer(duree, denivele);
         for (Liaison l : g.successeurs(u.getIndice())) {
@@ -105,26 +92,19 @@ public class RechercheParcours {
         }
     }
 
+    /** Garde le chemin en cours s'il est meilleur : plus de pistes, puis plus de dénivelé, puis moins de temps. */
     private void evaluer(double duree, int denivele) {
-        int pistes = usages.size();
-        boolean mieux = pistes > meilleurPistes
-                || pistes == meilleurPistes && (denivele > meilleurDenivele
-                || denivele == meilleurDenivele && duree < meilleureDuree - 1e-9);
-        if (mieux) {
-            meilleur = new ArrayList<>(chemin);
-            meilleurPistes = pistes;
-            meilleurDenivele = denivele;
-            meilleureDuree = duree;
-        }
+        int ecart = usages.size() != meilleurPistes ? usages.size() - meilleurPistes : denivele - meilleurDenivele;
+        if (ecart < 0 || ecart == 0 && duree >= meilleureDuree - 1e-9) return;
+        meilleur = new ArrayList<>(chemin);
+        meilleurPistes = usages.size();
+        meilleurDenivele = denivele;
+        meilleureDuree = duree;
     }
 
     /**
-     * Parcours de remplacement quand aucun parcours ne tient dans la durée demandée : la plus courte boucle
-     * (ou la plus courte descente si le retour n'est pas demandé) qui emprunte au moins un tronçon.
-     *
-     * @param s        point de départ
-     * @param criteres préférences (la durée maximale est ignorée)
-     * @return ce parcours, ou null si aucune descente n'est possible depuis s
+     * Parcours de remplacement quand aucun parcours ne tient dans la durée demandée : la plus courte boucle (ou la plus
+     * courte descente sans retour) qui emprunte au moins un tronçon. Renvoie null si aucune descente n'est possible.
      */
     public ParcoursDeGlisse plusCourtParcours(Point s, CriteresRecherche criteres) {
         FiltreLiaison f = FiltreLiaison.selon(criteres);
@@ -132,26 +112,18 @@ public class RechercheParcours {
         Dijkstra.Arbre aller = dj.depuis(s, f, Critere.DUREE, null);
         double[] versS = criteres.isRetourAuDepart() ? dj.dureesVers(s, f) : null;
         TronconDePiste choisi = null;
-        double best = Double.POSITIVE_INFINITY;
-        for (Liaison l : toutes()) {
-            if (!(l instanceof TronconDePiste t) || !f.accepte(t) || !aller.atteint(t.getOrigine())) continue;
-            double total = aller.duree(t.getOrigine()) + t.duree(niveau, parametres)
-                    + (versS == null ? 0 : versS[t.getExtremite().getIndice()]);
-            if (total < best) { best = total; choisi = t; }
-        }
-        if (choisi == null || Double.isInfinite(best)) return null;
+        double min = Double.POSITIVE_INFINITY;
+        for (int i = 0; i < g.nbSommets(); i++)
+            for (Liaison l : g.successeurs(i)) {
+                if (!(l instanceof TronconDePiste t) || !f.accepte(t)) continue;
+                double total = aller.duree(t.getOrigine()) + t.duree(niveau, parametres)
+                        + (versS == null ? 0 : versS[t.getExtremite().getIndice()]);
+                if (total < min) { min = total; choisi = t; }
+            }
+        if (choisi == null) return null;
         List<Liaison> l = new ArrayList<>(aller.itineraire(choisi.getOrigine()).getLiaisons());
         l.add(choisi);
-        if (versS != null) {
-            Dijkstra.Arbre fin = dj.depuis(choisi.getExtremite(), f, Critere.DUREE, p -> p == s);
-            l.addAll(fin.itineraire(s).getLiaisons());
-        }
-        return new ParcoursDeGlisse(s, l, best);
-    }
-
-    private List<Liaison> toutes() {
-        List<Liaison> l = new ArrayList<>();
-        for (int i = 0; i < g.nbSommets(); i++) l.addAll(g.successeurs(i));
-        return l;
+        if (versS != null) l.addAll(dj.plusCourtChemin(choisi.getExtremite(), s, f, Critere.DUREE).getLiaisons());
+        return new ParcoursDeGlisse(s, l, min);
     }
 }

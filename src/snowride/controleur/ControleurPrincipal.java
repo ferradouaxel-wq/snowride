@@ -1,17 +1,7 @@
 package snowride.controleur;
 
-import snowride.donnees.ChargeurComptes;
-import snowride.donnees.ChargeurDomaine;
-import snowride.donnees.ChargeurParametres;
-import snowride.donnees.FichierInvalideException;
-import snowride.donnees.SauvegardeDomaine;
-import snowride.modele.Borne;
-import snowride.modele.DomaineSkiable;
-import snowride.modele.Gestionnaire;
-import snowride.modele.NiveauSkieur;
-import snowride.modele.ParametresDuree;
-import snowride.modele.Point;
-import snowride.modele.ProfilUsager;
+import snowride.donnees.*;
+import snowride.modele.*;
 import snowride.vue.FinDeSaisieException;
 import snowride.vue.Vue;
 
@@ -19,7 +9,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -39,46 +28,39 @@ public class ControleurPrincipal {
     private DomaineSkiable domaine;
     private Path fichierDomaine;
 
-    /**
-     * @param vue     vue utilisée pour tout affichage et toute saisie
-     * @param dossier dossier qui contient parametres.txt, comptes.txt et les domaines
-     */
+    /** Crée le contrôleur ; le dossier contient parametres.txt, comptes.txt et les domaines. */
     public ControleurPrincipal(Vue vue, Path dossier) {
         this.vue = vue;
         this.dossier = dossier;
     }
 
-    /**
-     * Charge les paramètres, les comptes et le domaine de départ.
-     *
-     * @param nomFichierDomaine fichier de domaine (dans le dossier des données, ou chemin complet)
-     * @return faux si un fichier indispensable est absent ou refusé (le programme ne peut pas démarrer)
-     */
+    /** Charge les paramètres, les comptes et le domaine de départ ; faux si un fichier est absent ou refusé. */
     public boolean initialiser(String nomFichierDomaine) {
         try {
             parametres = new ChargeurParametres().charger(dossier.resolve("parametres.txt"));
             comptes = new ChargeurComptes().charger(dossier.resolve("comptes.txt"));
-        } catch (NoSuchFileException e) {
-            vue.afficherErreur("Fichier introuvable : " + e.getFile());
-            return false;
-        } catch (IOException e) {
-            vue.afficherErreur("Lecture impossible : " + e.getMessage());
-            return false;
-        } catch (FichierInvalideException e) {
-            vue.afficherErreur(e.getMessage());
-            for (String err : e.getErreurs()) vue.afficherErreur("  " + err);
+        } catch (IOException | FichierInvalideException e) {
+            expliquer(e);
             return false;
         }
         return chargerDomaine(resoudre(nomFichierDomaine));
+    }
+
+    /** Affiche pourquoi un fichier n'a pas pu être chargé, avec toutes ses lignes fautives. */
+    private void expliquer(Exception e) {
+        if (e instanceof NoSuchFileException f) vue.afficherErreur("Fichier introuvable : " + f.getFile());
+        else if (e instanceof FichierInvalideException f) {
+            vue.afficherErreur("Fichier refusé (" + f.getMessage() + ") :");
+            for (String erreur : f.getErreurs()) vue.afficherErreur("  " + erreur);
+        } else vue.afficherErreur("Lecture impossible : " + e.getMessage());
     }
 
     /** Boucle de l'accueil : choix du rôle, jusqu'à « Quitter » ou la fin de la saisie. */
     public void demarrer() {
         try {
             while (true) {
-                vue.afficherMenu("SnowRide - " + domaine.getNom(),
+                int c = vue.choisir("SnowRide - " + domaine.getNom(),
                         List.of("Usager (borne interactive)", "Gestionnaire du domaine"), "Quitter");
-                int c = vue.lireChoix(0, 2);
                 if (c == 0) break;
                 Session s = changerSession(c);
                 if (s != null) s.lancer();
@@ -89,17 +71,11 @@ public class ControleurPrincipal {
         }
     }
 
-    /**
-     * Ouvre la session du rôle choisi.
-     *
-     * @param role 1 = usager, 2 = gestionnaire
-     * @return la session, ou null si l'authentification a échoué
-     */
+    /** Ouvre la session du rôle choisi (1 = usager, 2 = gestionnaire) ; null si l'utilisateur annule ou échoue. */
     public Session changerSession(int role) {
         if (role == 1) {
             Point depart = choisirBorne();
-            if (depart == null) return null;
-            return new SessionUsager(this, depart, new ProfilUsager(choisirNiveau()));
+            return depart == null ? null : new SessionUsager(this, depart, new ProfilUsager(choisirNiveau()));
         }
         Gestionnaire g = authentifier();
         return g == null ? null : new SessionGestionnaire(this, g, new ProfilUsager(NiveauSkieur.INTERMEDIAIRE));
@@ -115,17 +91,13 @@ public class ControleurPrincipal {
             vue.afficherMessage("Ce domaine n'a pas de borne : indiquez votre position.");
             return new SelecteurPoint(vue, domaine).choisir("Où êtes-vous ?");
         }
-        List<String> noms = new ArrayList<>();
-        for (Borne b : bornes) noms.add(b.getNom() + " - " + b.getPoint().getNom());
-        vue.afficherMenu("Choix de la borne", noms, "Retour");
-        int c = vue.lireChoix(0, bornes.size());
-        return c == 0 ? null : bornes.get(c - 1).getPoint();
+        int c = vue.choisir("Choix de la borne", bornes.stream().map(b -> b.nom() + " - " + b.point().getNom()).toList(), "Retour");
+        return c == 0 ? null : bornes.get(c - 1).point();
     }
 
-    /** @return le niveau choisi par l'usager */
+    /** Demande à l'usager son niveau de ski. */
     NiveauSkieur choisirNiveau() {
-        vue.afficherMenu("Votre niveau de ski", List.of("Débutant", "Intermédiaire", "Confirmé", "Expert"), "Intermédiaire (par défaut)");
-        int c = vue.lireChoix(0, 4);
+        int c = vue.choisir("Votre niveau de ski", List.of("Débutant", "Intermédiaire", "Confirmé", "Expert"), "Intermédiaire (par défaut)");
         return c == 0 ? NiveauSkieur.INTERMEDIAIRE : NiveauSkieur.values()[c - 1];
     }
 
@@ -145,37 +117,23 @@ public class ControleurPrincipal {
         return null;
     }
 
-    /**
-     * Charge un domaine. En cas d'échec, les erreurs sont affichées et le domaine précédent reste actif.
-     *
-     * @param chemin fichier à charger
-     * @return vrai si le domaine a été chargé
-     */
+    /** Charge un domaine ; en cas d'échec, les erreurs sont affichées et le domaine précédent reste actif. */
     public boolean chargerDomaine(Path chemin) {
         try {
-            DomaineSkiable d = new ChargeurDomaine(parametres).charger(chemin);
-            domaine = d;
+            domaine = new ChargeurDomaine(parametres).charger(chemin);
             fichierDomaine = chemin;
-            vue.afficherMessage(String.format("Domaine « %s » chargé : %d points, %d liaisons, %d pistes, %d remontées.",
-                    d.getNom(), d.getGraphe().nbSommets(), d.getGraphe().nbArcs(), d.getPistes().size(), d.getRemontees().size()));
-            for (String w : d.getAvertissements()) vue.afficherMessage("  Avertissement : " + w);
+            vue.afficherMessage(String.format("Domaine « %s » chargé : %d points, %d liaisons, %d pistes, %d remontées.", domaine.getNom(),
+                    domaine.getPoints().size(), domaine.getLiaisons().size(), domaine.getPistes().size(), domaine.getRemontees().size()));
+            for (String a : domaine.getAvertissements()) vue.afficherMessage("  Avertissement : " + a);
             return true;
-        } catch (NoSuchFileException e) {
-            vue.afficherErreur("Fichier introuvable : " + e.getFile());
-        } catch (IOException e) {
-            vue.afficherErreur("Lecture impossible : " + e.getMessage());
-        } catch (FichierInvalideException e) {
-            vue.afficherErreur("Fichier refusé (" + e.getMessage() + ") :");
-            for (String err : e.getErreurs()) vue.afficherErreur("  " + err);
+        } catch (IOException | FichierInvalideException e) {
+            expliquer(e);
+            if (domaine != null) vue.afficherMessage("Le domaine « " + domaine.getNom() + " » reste actif.");
+            return false;
         }
-        if (domaine != null) vue.afficherMessage("Le domaine « " + domaine.getNom() + " » reste actif.");
-        return false;
     }
 
-    /**
-     * @param chemin fichier de destination
-     * @return vrai si l'écriture a réussi
-     */
+    /** Écrit le domaine actif dans un fichier ; faux si l'écriture a échoué. */
     public boolean sauvegarderDomaine(Path chemin) {
         try {
             new SauvegardeDomaine().sauvegarder(domaine, chemin);
@@ -187,35 +145,26 @@ public class ControleurPrincipal {
         }
     }
 
-    /**
-     * @param nom nom de fichier (cherché dans le dossier des données) ou chemin complet
-     * @return le chemin à utiliser
-     */
+    /** Chemin d'un fichier donné par son nom (cherché dans le dossier des données) ou par son chemin complet. */
     public Path resoudre(String nom) {
         Path p = Path.of(nom);
         return p.isAbsolute() || Files.exists(p) ? p : dossier.resolve(nom);
     }
 
-    /** @return les fichiers de domaine du dossier des données (sauf paramètres, comptes et résultats) */
+    /** Les fichiers de domaine du dossier des données (sauf paramètres, comptes et résultats). */
     public List<Path> fichiersDeDomaine() {
-        List<Path> l = new ArrayList<>();
         try (Stream<Path> s = Files.list(dossier)) {
-            s.filter(p -> p.toString().endsWith(".txt"))
-                    .filter(p -> !List.of("parametres.txt", "comptes.txt").contains(p.getFileName().toString()))
-                    .filter(p -> !p.getFileName().toString().startsWith("resultats"))
-                    .sorted().forEach(l::add);
+            return s.filter(p -> p.getFileName().toString().matches("(?!parametres\\.|comptes\\.|resultats).*\\.txt")).sorted().toList();
         } catch (IOException e) {
             vue.afficherErreur("Dossier illisible : " + dossier);
+            return List.of();
         }
-        return l;
     }
 
     public Vue getVue() { return vue; }
 
-    /** @return le domaine actif (le même objet pour toutes les sessions) */
+    /** Le domaine actif (le même objet pour toutes les sessions). */
     public DomaineSkiable getDomaine() { return domaine; }
-
     public ParametresDuree getParametres() { return parametres; }
-
     public Path getFichierDomaine() { return fichierDomaine; }
 }

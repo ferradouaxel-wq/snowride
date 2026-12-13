@@ -1,10 +1,6 @@
 package snowride.donnees;
 
-import snowride.modele.Enumerations;
-import snowride.modele.Niveau;
-import snowride.modele.NiveauSkieur;
-import snowride.modele.ParametresDuree;
-import snowride.modele.TypeRemontee;
+import snowride.modele.*;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -18,8 +14,8 @@ import java.util.List;
 public class ChargeurParametres {
 
     /**
-     * @param fichier chemin du fichier
-     * @return les paramètres lus
+     * Charge les paramètres.
+     *
      * @throws IOException              si le fichier est introuvable ou illisible
      * @throws FichierInvalideException si une ligne est fausse ou une valeur manque
      */

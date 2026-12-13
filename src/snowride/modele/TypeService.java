@@ -9,6 +9,6 @@ public enum TypeService {
 
     TypeService(String libelle) { this.libelle = libelle; }
 
-    /** @return le nom lisible du type. */
+    /** Le nom lisible du type. */
     public String libelle() { return libelle; }
 }

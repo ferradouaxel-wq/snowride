@@ -1,245 +1,226 @@
 package snowride.donnees;
 
-import snowride.modele.Borne;
-import snowride.modele.DomaineSkiable;
-import snowride.modele.Enumerations;
-import snowride.modele.LiaisonPietonne;
-import snowride.modele.Niveau;
-import snowride.modele.ParametresDuree;
-import snowride.modele.Piste;
-import snowride.modele.Point;
-import snowride.modele.Remontee;
-import snowride.modele.Service;
-import snowride.modele.TronconDePiste;
-import snowride.modele.TypePiste;
-import snowride.modele.TypePoint;
-import snowride.modele.TypeRemontee;
-import snowride.modele.TypeService;
-import snowride.modele.Zone;
+import snowride.donnees.Lecture.Ligne;
+import snowride.modele.*;
 
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.stream.IntStream;
 
 /**
- * Lit un fichier de domaine (format v1, UTF-8, champs séparés par « ; »).
- *
- * <p>Le chargement se fait en deux passes :
+ * Lit un fichier de domaine (format v1, UTF-8, champs séparés par « ; »), en trois étapes :
  * <ol>
  *   <li>format de chaque ligne : nombre de champs, nombres, valeurs d'énumération, identifiants uniques ;</li>
- *   <li>références et cohérence : points existants, tronçon qui descend, remontée qui monte,
- *       tronçons consécutifs, longueur et débit strictement positifs.</li>
+ *   <li>cohérence : points existants, tronçon qui descend, remontée qui monte, tronçons consécutifs,
+ *       longueur et débit strictement positifs ;</li>
+ *   <li>construction du domaine.</li>
  * </ol>
  * Toute erreur fait refuser le fichier, avec la liste des lignes fautives. Un domaine non connexe,
  * un point isolé ou l'absence de pied de station sont acceptés avec un avertissement.
  */
 public class ChargeurDomaine {
-
     private static final Map<String, Integer> NB_CHAMPS = Map.of("DOMAINE", 2, "ZONE", 3, "POINT", 6, "PISTE", 6,
             "TRONCON", 6, "REMONTEE", 10, "PIETON", 6, "SERVICE", 6, "BORNE", 4);
 
+    /** Arc lu dans le fichier : sa ligne, ses deux points et sa longueur (une ligne PIETON donne deux arcs). */
+    private record Arc(Ligne ligne, String de, String vers, double longueur) { }
+
     private final ParametresDuree parametres;
 
-    /** @param parametres paramètres qui donnent le débit par défaut de chaque type de remontée */
+    // lignes lues, rangées par identifiant dans l'ordre du fichier
+    private final Map<String, Ligne> zones = new LinkedHashMap<>(), points = new LinkedHashMap<>(), pistes = new LinkedHashMap<>(),
+            services = new LinkedHashMap<>(), bornes = new LinkedHashMap<>();
+    private final Map<String, Arc> arcs = new LinkedHashMap<>();
+    private final List<String> erreurs = new ArrayList<>();
+    private String nom;
+
+    /** Crée un chargeur ; les paramètres donnent le débit par défaut de chaque type de remontée. */
     public ChargeurDomaine(ParametresDuree parametres) { this.parametres = parametres; }
 
-    /** Données d'un point lues en première passe. */
-    private record PointLu(int ligne, String id, String nom, int altitude, TypePoint type, String zone) { }
-
-    /** Données d'un arc lues en première passe (tronçon, remontée ou sens d'une liaison piétonne). */
-    private static final class ArcLu {
-        int ligne; String sorte, id, nom, piste, de, vers; double longueur, dureeTrajet;
-        TypeRemontee type; int debit; boolean ouvert = true;
-    }
-
     /**
-     * Charge un domaine.
+     * Charge un domaine, avec ses avertissements éventuels.
      *
-     * @param fichier chemin du fichier
-     * @return le domaine construit, avec ses avertissements éventuels
      * @throws IOException                  si le fichier est introuvable ou illisible
-     * @throws FichierInvalideException     si une ligne est mal formée (première passe)
-     * @throws DonneesIncoherentesException si les données sont incohérentes (seconde passe)
+     * @throws FichierInvalideException     si une ligne est mal formée (étape 1)
+     * @throws DonneesIncoherentesException si les données sont incohérentes (étape 2)
      */
-    public DomaineSkiable charger(Path fichier) throws IOException, FichierInvalideException, DonneesIncoherentesException {
-        List<Lecture.Ligne> lignes = Lecture.lignes(fichier);
-        List<String> erreurs = new ArrayList<>();
-        String nom = fichier.getFileName().toString();
-        Map<String, String> zones = new LinkedHashMap<>();
-        Map<String, PointLu> points = new LinkedHashMap<>();
-        Map<String, String[]> pistes = new LinkedHashMap<>();
-        List<ArcLu> arcs = new ArrayList<>();
-        Set<String> idsArcs = new HashSet<>(), idsServices = new HashSet<>(), idsBornes = new HashSet<>();
-        List<Lecture.Ligne> services = new ArrayList<>(), bornes = new ArrayList<>();
-
-        // ---------------------------------------------------------------- première passe : format
-        for (Lecture.Ligne l : lignes) {
-            String[] c = l.champs();
-            Integer attendu = NB_CHAMPS.get(l.type());
-            if (attendu == null) {
-                erreurs.add("ligne " + l.numero() + " : type de ligne inconnu « " + l.type() + " »");
-                continue;
-            }
-            boolean tronconAvecEtat = l.type().equals("TRONCON") && c.length == 7;
-            if (c.length != attendu && !tronconAvecEtat) {
-                erreurs.add("ligne " + l.numero() + " : " + l.type() + " attend " + attendu + " champs, " + c.length + " trouvés");
-                continue;
-            }
+    public DomaineSkiable charger(Path fichier) throws IOException, FichierInvalideException {
+        for (Map<?, ?> m : List.of(zones, points, pistes, arcs, services, bornes)) m.clear();
+        erreurs.clear();
+        nom = fichier.getFileName().toString();
+        for (Ligne l : Lecture.lignes(fichier)) {
             try {
-                switch (l.type()) {
-                    case "DOMAINE" -> nom = c[1];
-                    case "ZONE" -> {
-                        if (zones.containsKey(c[1])) throw new IllegalArgumentException("zone « " + c[1] + " » déjà définie");
-                        zones.put(c[1], c[2]);
-                    }
-                    case "POINT" -> {
-                        if (points.containsKey(c[1])) throw new IllegalArgumentException("point « " + c[1] + " » déjà défini");
-                        points.put(c[1], new PointLu(l.numero(), c[1], c[2], Lecture.entier(c[3], "altitude"),
-                                Enumerations.lire(TypePoint.class, c[4], "type de point"), c[5]));
-                    }
-                    case "PISTE" -> {
-                        if (pistes.containsKey(c[1])) throw new IllegalArgumentException("piste « " + c[1] + " » déjà définie");
-                        Enumerations.lire(Niveau.class, c[3], "niveau");
-                        Enumerations.lire(TypePiste.class, c[4], "type de piste");
-                        Lecture.etat(c[5]);
-                        pistes.put(c[1], c);
-                    }
-                    case "TRONCON" -> {
-                        ArcLu a = arc(l.numero(), "TRONCON", c[1], c[3], c[4], Lecture.reel(c[5], "longueur"), idsArcs);
-                        a.piste = c[2];
-                        if (tronconAvecEtat) a.ouvert = Lecture.etat(c[6]);
-                        arcs.add(a);
-                    }
-                    case "REMONTEE" -> {
-                        ArcLu a = arc(l.numero(), "REMONTEE", c[1], c[4], c[5], Lecture.reel(c[6], "longueur"), idsArcs);
-                        a.nom = c[2];
-                        a.type = Enumerations.lire(TypeRemontee.class, c[3], "type de remontée");
-                        a.dureeTrajet = Lecture.reel(c[7], "durée du trajet");
-                        a.debit = c[8].isEmpty() ? parametres.debitDefaut(a.type) : Lecture.entier(c[8], "débit");
-                        a.ouvert = Lecture.etat(c[9]);
-                        arcs.add(a);
-                    }
-                    case "PIETON" -> {
-                        double lg = Lecture.reel(c[5], "longueur");
-                        arcs.add(arc(l.numero(), "PIETON", c[1], c[3], c[4], lg, idsArcs));
-                        arcs.add(arc(l.numero(), "PIETON", c[2], c[4], c[3], lg, idsArcs));
-                    }
-                    case "SERVICE" -> {
-                        if (!idsServices.add(c[1])) throw new IllegalArgumentException("service « " + c[1] + " » déjà défini");
-                        Enumerations.lire(TypeService.class, c[3], "type de service");
-                        Lecture.etat(c[5]);
-                        services.add(l);
-                    }
-                    case "BORNE" -> {
-                        if (!idsBornes.add(c[1])) throw new IllegalArgumentException("borne « " + c[1] + " » déjà définie");
-                        bornes.add(l);
-                    }
-                    default -> throw new IllegalStateException("type non traité : " + l.type());
-                }
+                lire(l);
             } catch (IllegalArgumentException e) {
-                erreurs.add("ligne " + l.numero() + " : " + e.getMessage());
+                erreur(l, e.getMessage());
             }
         }
         if (!erreurs.isEmpty()) throw new FichierInvalideException("format incorrect", erreurs);
-
-        // ---------------------------------------------------------------- seconde passe : cohérence
-        for (PointLu p : points.values())
-            if (!zones.containsKey(p.zone())) erreurs.add("ligne " + p.ligne() + " : zone « " + p.zone() + " » inexistante");
-        Map<String, ArcLu> dernierTroncon = new HashMap<>();
-        for (ArcLu a : arcs) {
-            String quoi = "ligne " + a.ligne + " : " + a.id;
-            PointLu o = points.get(a.de), e = points.get(a.vers);
-            if (o == null) { erreurs.add(quoi + " part d'un point inexistant (« " + a.de + " »)"); continue; }
-            if (e == null) { erreurs.add(quoi + " arrive à un point inexistant (« " + a.vers + " »)"); continue; }
-            if (o == e) erreurs.add(quoi + " relie un point à lui-même");
-            if (a.longueur <= 0) erreurs.add(quoi + " a une longueur négative ou nulle");
-            int dz = e.altitude() - o.altitude();
-            switch (a.sorte) {
-                case "TRONCON" -> {
-                    if (!pistes.containsKey(a.piste)) erreurs.add(quoi + " appartient à une piste inexistante (« " + a.piste + " »)");
-                    if (dz >= 0) erreurs.add(quoi + " monte de " + o.altitude() + " à " + e.altitude() + " m");
-                    ArcLu prec = dernierTroncon.put(a.piste, a);
-                    if (prec != null && !prec.vers.equals(a.de))
-                        erreurs.add(quoi + " ne part pas de l'extrémité du tronçon précédent " + prec.id);
-                }
-                case "REMONTEE" -> {
-                    if (dz <= 0) erreurs.add(quoi + " descend de " + o.altitude() + " à " + e.altitude() + " m");
-                    if (a.dureeTrajet <= 0) erreurs.add(quoi + " a une durée de trajet négative ou nulle");
-                    if (a.debit <= 0) erreurs.add(quoi + " a un débit négatif ou nul");
-                }
-                default -> { }
-            }
-        }
-        for (Lecture.Ligne s : services)
-            if (!points.containsKey(s.champs()[4]))
-                erreurs.add("ligne " + s.numero() + " : service rattaché à un point inexistant (« " + s.champs()[4] + " »)");
-        for (Lecture.Ligne b : bornes)
-            if (!points.containsKey(b.champs()[3]))
-                erreurs.add("ligne " + b.numero() + " : borne placée sur un point inexistant (« " + b.champs()[3] + " »)");
+        verifier();
         if (!erreurs.isEmpty()) throw new DonneesIncoherentesException(erreurs);
-
-        // ---------------------------------------------------------------- construction du domaine
-        DomaineSkiable d = new DomaineSkiable(nom);
-        for (Map.Entry<String, String> z : zones.entrySet()) d.ajouter(new Zone(z.getKey(), z.getValue()));
-        for (PointLu p : points.values())
-            d.ajouter(new Point(p.id(), p.nom(), p.altitude(), p.type(), d.getZone(p.zone())));
-        for (String[] c : pistes.values())
-            d.ajouter(new Piste(c[1], c[2], Niveau.valueOf(c[3]), TypePiste.valueOf(c[4]), Lecture.etat(c[5])));
-        for (ArcLu a : arcs) {
-            Point o = d.getPoint(a.de), e = d.getPoint(a.vers);
-            switch (a.sorte) {
-                case "TRONCON" -> {
-                    TronconDePiste t = new TronconDePiste(a.id, d.getPiste(a.piste), o, e, a.longueur);
-                    t.setOuvert(a.ouvert);
-                    d.ajouter(t);
-                }
-                case "REMONTEE" -> d.ajouter(new Remontee(a.id, a.nom, a.type, o, e, a.longueur, a.dureeTrajet, a.debit, a.ouvert));
-                default -> d.ajouter(new LiaisonPietonne(a.id, o, e, a.longueur));
-            }
-        }
-        for (Lecture.Ligne s : services) {
-            String[] c = s.champs();
-            d.ajouter(new Service(c[1], c[2], TypeService.valueOf(c[3]), d.getPoint(c[4]), Lecture.etat(c[5])));
-        }
-        for (Lecture.Ligne b : bornes) {
-            String[] c = b.champs();
-            d.ajouter(new Borne(c[1], c[2], d.getPoint(c[3])));
-        }
+        DomaineSkiable d = construire();
         avertir(d);
         return d;
     }
 
-    private static ArcLu arc(int ligne, String sorte, String id, String de, String vers, double longueur, Set<String> ids) {
-        if (!ids.add(id)) throw new IllegalArgumentException("liaison « " + id + " » déjà définie");
-        ArcLu a = new ArcLu();
-        a.ligne = ligne; a.sorte = sorte; a.id = id; a.nom = id; a.de = de; a.vers = vers; a.longueur = longueur;
-        return a;
+    private void erreur(Ligne l, String message) { erreurs.add("ligne " + l.numero() + " : " + message); }
+
+    // ------------------------------------------------------------------ étape 1 : format
+
+    /** Vérifie le format d'une ligne et la range. */
+    private void lire(Ligne l) {
+        String[] c = l.champs();
+        Integer attendu = NB_CHAMPS.get(l.type());
+        if (attendu == null) throw new IllegalArgumentException("type de ligne inconnu « " + l.type() + " »");
+        boolean tronconAvecEtat = l.type().equals("TRONCON") && c.length == 7;
+        if (c.length != attendu && !tronconAvecEtat)
+            throw new IllegalArgumentException(l.type() + " attend " + attendu + " champs, " + c.length + " trouvés");
+        switch (l.type()) {
+            case "DOMAINE" -> nom = c[1];
+            case "ZONE" -> ranger(zones, "zone", c[1], l);
+            case "POINT" -> {
+                Lecture.entier(c[3], "altitude");
+                Enumerations.lire(TypePoint.class, c[4], "type de point");
+                ranger(points, "point", c[1], l);
+            }
+            case "PISTE" -> {
+                Enumerations.lire(Niveau.class, c[3], "niveau");
+                Enumerations.lire(TypePiste.class, c[4], "type de piste");
+                Lecture.etat(c[5]);
+                ranger(pistes, "piste", c[1], l);
+            }
+            case "TRONCON" -> {
+                if (tronconAvecEtat) Lecture.etat(c[6]);
+                ranger(arcs, "liaison", c[1], new Arc(l, c[3], c[4], Lecture.reel(c[5], "longueur")));
+            }
+            case "REMONTEE" -> {
+                Enumerations.lire(TypeRemontee.class, c[3], "type de remontée");
+                Lecture.reel(c[7], "durée du trajet");
+                debit(c);
+                Lecture.etat(c[9]);
+                ranger(arcs, "liaison", c[1], new Arc(l, c[4], c[5], Lecture.reel(c[6], "longueur")));
+            }
+            case "PIETON" -> {
+                double longueur = Lecture.reel(c[5], "longueur");
+                ranger(arcs, "liaison", c[1], new Arc(l, c[3], c[4], longueur));
+                ranger(arcs, "liaison", c[2], new Arc(l, c[4], c[3], longueur));
+            }
+            case "SERVICE" -> {
+                Enumerations.lire(TypeService.class, c[3], "type de service");
+                Lecture.etat(c[5]);
+                ranger(services, "service", c[1], l);
+            }
+            default -> ranger(bornes, "borne", c[1], l);
+        }
     }
 
-    /** Ajoute les avertissements : domaine vide, pas de pied de station, plusieurs morceaux, points isolés. */
+    private static <T> void ranger(Map<String, T> m, String quoi, String id, T element) {
+        if (m.putIfAbsent(id, element) != null)
+            throw new IllegalArgumentException(quoi + " « " + id + " » déjà défini" + (quoi.matches("point|service") ? "" : "e"));
+    }
+
+    /** Débit d'une ligne REMONTEE, ou celui par défaut de son type si le champ est vide. */
+    private int debit(String[] c) {
+        return c[8].isEmpty() ? parametres.debitDefaut(TypeRemontee.valueOf(c[3])) : Lecture.entier(c[8], "débit");
+    }
+
+    // ------------------------------------------------------------------ étape 2 : cohérence
+
+    private int altitude(String idPoint) { return Integer.parseInt(points.get(idPoint).champs()[3]); }
+
+    private void verifier() {
+        for (Ligne p : points.values())
+            if (!zones.containsKey(p.champs()[5])) erreur(p, "zone « " + p.champs()[5] + " » inexistante");
+        Map<String, String> dernierTroncon = new HashMap<>();
+        arcs.forEach((id, a) -> verifier(id, a, dernierTroncon));
+        for (Ligne s : services.values())
+            if (!points.containsKey(s.champs()[4]))
+                erreur(s, "service rattaché à un point inexistant (« " + s.champs()[4] + " »)");
+        for (Ligne b : bornes.values())
+            if (!points.containsKey(b.champs()[3])) erreur(b, "borne placée sur un point inexistant (« " + b.champs()[3] + " »)");
+    }
+
+    /** Vérifie un arc ; dernierTroncon donne, pour chaque piste, l'identifiant de son tronçon précédent. */
+    private void verifier(String id, Arc a, Map<String, String> dernierTroncon) {
+        Ligne l = a.ligne();
+        String[] c = l.champs();
+        if (!points.containsKey(a.de())) { erreur(l, id + " part d'un point inexistant (« " + a.de() + " »)"); return; }
+        if (!points.containsKey(a.vers())) { erreur(l, id + " arrive à un point inexistant (« " + a.vers() + " »)"); return; }
+        if (a.de().equals(a.vers())) erreur(l, id + " relie un point à lui-même");
+        if (a.longueur() <= 0) erreur(l, id + " a une longueur négative ou nulle");
+        int z1 = altitude(a.de()), z2 = altitude(a.vers());
+        if (l.type().equals("TRONCON")) {
+            if (!pistes.containsKey(c[2])) erreur(l, id + " appartient à une piste inexistante (« " + c[2] + " »)");
+            if (z2 >= z1) erreur(l, id + " monte de " + z1 + " à " + z2 + " m");
+            String precedent = dernierTroncon.put(c[2], id);
+            if (precedent != null && !arcs.get(precedent).vers().equals(a.de()))
+                erreur(l, id + " ne part pas de l'extrémité du tronçon précédent " + precedent);
+        } else if (l.type().equals("REMONTEE")) {
+            if (z2 <= z1) erreur(l, id + " descend de " + z1 + " à " + z2 + " m");
+            if (Lecture.reel(c[7], "durée") <= 0) erreur(l, id + " a une durée de trajet négative ou nulle");
+            if (debit(c) <= 0) erreur(l, id + " a un débit négatif ou nul");
+        }
+    }
+
+    // ------------------------------------------------------------------ étape 3 : construction
+
+    private DomaineSkiable construire() {
+        DomaineSkiable d = new DomaineSkiable(nom);
+        for (Ligne l : zones.values()) d.ajouter(new Zone(l.champs()[1], l.champs()[2]));
+        for (Ligne l : points.values()) {
+            String[] c = l.champs();
+            d.ajouter(new Point(c[1], c[2], altitude(c[1]), TypePoint.valueOf(c[4]), d.getZone(c[5])));
+        }
+        for (Ligne l : pistes.values()) {
+            String[] c = l.champs();
+            d.ajouter(new Piste(c[1], c[2], Niveau.valueOf(c[3]), TypePiste.valueOf(c[4]), Lecture.etat(c[5])));
+        }
+        arcs.forEach((id, a) -> d.ajouter(liaison(d, id, a)));
+        for (Ligne l : services.values()) {
+            String[] c = l.champs();
+            d.ajouter(new Service(c[1], c[2], TypeService.valueOf(c[3]), d.getPoint(c[4]), Lecture.etat(c[5])));
+        }
+        for (Ligne l : bornes.values()) d.ajouter(new Borne(l.champs()[1], l.champs()[2], d.getPoint(l.champs()[3])));
+        return d;
+    }
+
+    private Liaison liaison(DomaineSkiable d, String id, Arc a) {
+        String[] c = a.ligne().champs();
+        Point de = d.getPoint(a.de()), vers = d.getPoint(a.vers());
+        switch (a.ligne().type()) {
+            case "TRONCON" -> {
+                TronconDePiste t = new TronconDePiste(id, d.getPiste(c[2]), de, vers, a.longueur());
+                if (c.length == 7) t.setOuvert(Lecture.etat(c[6]));
+                return t;
+            }
+            case "REMONTEE" -> {
+                return new Remontee(id, c[2], TypeRemontee.valueOf(c[3]), de, vers, a.longueur(),
+                        Lecture.reel(c[7], "durée du trajet"), debit(c), Lecture.etat(c[9]));
+            }
+            default -> { return new LiaisonPietonne(id, de, vers, a.longueur()); }
+        }
+    }
+
+    /** Ajoute les avertissements : domaine vide, pas de pied de station, plusieurs morceaux (union-find), points isolés. */
     private static void avertir(DomaineSkiable d) {
         if (d.estVide()) { d.avertir("domaine vide : aucun point"); return; }
         if (d.piedsDeStation().isEmpty()) d.avertir("aucun point de type PIED_DE_STATION");
-        int n = d.getGraphe().nbSommets();
-        int[] parent = new int[n];
-        for (int i = 0; i < n; i++) parent[i] = i;
-        boolean[] relie = new boolean[n];
-        for (var l : d.getLiaisons()) {
+        Graphe g = d.getGraphe();
+        int morceaux = g.nbSommets();
+        int[] parent = IntStream.range(0, morceaux).toArray();
+        for (Liaison l : d.getLiaisons()) {
             int x = racine(parent, l.getOrigine().getIndice()), y = racine(parent, l.getExtremite().getIndice());
-            parent[x] = y;
-            relie[l.getOrigine().getIndice()] = relie[l.getExtremite().getIndice()] = true;
+            if (x != y) { parent[x] = y; morceaux--; }
         }
-        int nb = 0;
-        for (int i = 0; i < n; i++) if (racine(parent, i) == i) nb++;
-        if (nb > 1) d.avertir("domaine en " + nb + " morceaux (non faiblement connexe)");
+        if (morceaux > 1) d.avertir("domaine en " + morceaux + " morceaux (non faiblement connexe)");
         for (Point p : d.getPoints())
-            if (!relie[p.getIndice()]) d.avertir("point isolé : " + p.getId() + " (" + p.getNom() + ")");
+            if (g.successeurs(p.getIndice()).isEmpty() && g.predecesseurs(p.getIndice()).isEmpty())
+                d.avertir("point isolé : " + p.getId() + " (" + p.getNom() + ")");
     }
 
     private static int racine(int[] p, int i) {

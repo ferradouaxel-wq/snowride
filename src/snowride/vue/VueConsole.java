@@ -19,22 +19,19 @@ public class VueConsole implements Vue {
     private final PrintStream sortie;
     private final boolean echo;
 
-    /**
-     * @param entree lecteur des saisies
-     * @param sortie flux d'affichage
-     * @param echo   vrai pour réafficher chaque saisie (utile quand les saisies viennent d'un fichier)
-     */
+    /** Crée la vue ; echo réaffiche chaque saisie (utile quand les saisies viennent d'un fichier). */
     public VueConsole(BufferedReader entree, PrintStream sortie, boolean echo) {
         this.entree = entree;
         this.sortie = sortie;
         this.echo = echo;
     }
 
-    private String lireLigne() {
+    /** Lit une ligne ; avec l'option echo, réaffiche la saisie, ou des étoiles si elle est secrète. */
+    private String lireLigne(boolean secret) {
         try {
             String s = entree.readLine();
             if (s == null) throw new FinDeSaisieException();
-            if (echo) sortie.println(s);
+            if (echo) sortie.println(secret ? "********" : s);
             return s.strip();
         } catch (IOException e) {
             throw new FinDeSaisieException();
@@ -42,10 +39,7 @@ public class VueConsole implements Vue {
     }
 
     @Override
-    public void afficherTitre(String titre) {
-        sortie.println();
-        sortie.println("=== " + titre + " ===");
-    }
+    public void afficherTitre(String titre) { sortie.printf("%n=== %s ===%n", titre); }
 
     @Override
     public void afficherMessage(String message) { sortie.println(message); }
@@ -64,7 +58,7 @@ public class VueConsole implements Vue {
     public int lireChoix(int min, int max) {
         while (true) {
             sortie.print("Votre choix (" + min + " à " + max + ") : ");
-            String s = lireLigne();
+            String s = lireLigne(false);
             try {
                 int c = Integer.parseInt(s);
                 if (c >= min && c <= max) return c;
@@ -78,7 +72,7 @@ public class VueConsole implements Vue {
     @Override
     public String lireTexte(String question) {
         sortie.print(question + " : ");
-        return lireLigne();
+        return lireLigne(false);
     }
 
     @Override
@@ -90,19 +84,7 @@ public class VueConsole implements Vue {
             return new String(mdp);
         }
         sortie.print(question + " : ");
-        String s = lireSansEcho();
-        if (echo) sortie.println("********");
-        return s;
-    }
-
-    private String lireSansEcho() {
-        try {
-            String s = entree.readLine();
-            if (s == null) throw new FinDeSaisieException();
-            return s.strip();
-        } catch (IOException e) {
-            throw new FinDeSaisieException();
-        }
+        return lireLigne(true);
     }
 
     @Override
@@ -134,9 +116,7 @@ public class VueConsole implements Vue {
         int[] l = new int[entetes.length];
         for (int j = 0; j < entetes.length; j++) l[j] = entetes[j].length();
         for (String[] ligne : lignes) for (int j = 0; j < ligne.length; j++) l[j] = Math.max(l[j], ligne[j].length());
-        StringBuilder sep = new StringBuilder();
-        for (int x : l) sep.append("+").append("-".repeat(x + 2));
-        sep.append("+");
+        String sep = ligne(new String[0], l).replace(' ', '-').replace('|', '+');
         sortie.println(sep);
         sortie.println(ligne(entetes, l));
         sortie.println(sep);
@@ -144,10 +124,11 @@ public class VueConsole implements Vue {
         sortie.println(sep);
     }
 
+    /** Une ligne du tableau : chaque case c[j] est complétée à la largeur l[j]. */
     private static String ligne(String[] c, int[] l) {
-        StringBuilder sb = new StringBuilder();
-        for (int j = 0; j < l.length; j++) sb.append("| ").append(String.format("%-" + l[j] + "s", j < c.length ? c[j] : "")).append(" ");
-        return sb.append("|").toString();
+        StringBuilder s = new StringBuilder("|");
+        for (int j = 0; j < l.length; j++) s.append(String.format(" %-" + l[j] + "s |", j < c.length ? c[j] : ""));
+        return s.toString();
     }
 
     @Override

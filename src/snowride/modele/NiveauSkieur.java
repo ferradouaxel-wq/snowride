@@ -8,6 +8,6 @@ public enum NiveauSkieur {
 
     NiveauSkieur(String libelle) { this.libelle = libelle; }
 
-    /** @return le niveau en clair (« intermédiaire ») */
+    /** Le niveau en clair (« intermédiaire »). */
     public String libelle() { return libelle; }
 }

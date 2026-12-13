@@ -9,9 +9,7 @@ import java.util.List;
 public class DonneesIncoherentesException extends FichierInvalideException {
     private static final long serialVersionUID = 1L;
 
-    /**
-     * @param erreurs détail des incohérences, chacune avec sa ligne
-     */
+    /** Crée l'exception avec le détail des incohérences, chacune avec sa ligne. */
     public DonneesIncoherentesException(List<String> erreurs) {
         super("données incohérentes", erreurs);
     }

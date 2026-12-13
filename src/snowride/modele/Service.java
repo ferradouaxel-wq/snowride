@@ -8,13 +8,7 @@ public class Service {
     private final Point point;
     private boolean ouvert;
 
-    /**
-     * @param id     identifiant unique
-     * @param nom    nom affiché
-     * @param type   type de service
-     * @param point  point où se trouve le service
-     * @param ouvert état initial
-     */
+    /** Crée un service dans l'état donné. */
     public Service(String id, String nom, TypeService type, Point point, boolean ouvert) {
         this.id = id;
         this.nom = nom;
@@ -24,17 +18,9 @@ public class Service {
     }
 
     public String getId() { return id; }
-
     public String getNom() { return nom; }
-
     public TypeService getType() { return type; }
-
     public Point getPoint() { return point; }
-
     public boolean estOuvert() { return ouvert; }
-
     public void setOuvert(boolean ouvert) { this.ouvert = ouvert; }
-
-    @Override
-    public String toString() { return nom + " (" + type.libelle() + ", " + (ouvert ? "ouvert" : "fermé") + ")"; }
 }

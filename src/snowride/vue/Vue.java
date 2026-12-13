@@ -12,76 +12,42 @@ import java.util.List;
  */
 public interface Vue {
 
-    /** @param titre titre d'un écran */
+    /** Affiche le titre d'un écran. */
     void afficherTitre(String titre);
 
-    /** @param message information pour l'utilisateur */
+    /** Affiche une information. */
     void afficherMessage(String message);
 
-    /** @param message erreur ou refus, expliqué simplement */
+    /** Affiche une erreur ou un refus, expliqué simplement. */
     void afficherErreur(String message);
 
-    /**
-     * Affiche un menu numéroté à partir de 1, puis l'option 0.
-     *
-     * @param titre    titre du menu
-     * @param options  libellés des options 1 à n
-     * @param optionZero libellé de l'option 0 (retour ou quitter)
-     */
+    /** Affiche un menu numéroté à partir de 1, puis l'option 0 (retour ou quitter). */
     void afficherMenu(String titre, List<String> options, String optionZero);
 
-    /**
-     * Lit un entier entre min et max ; repose la question tant que la saisie est invalide.
-     *
-     * @param min plus petite valeur acceptée
-     * @param max plus grande valeur acceptée
-     * @return le choix
-     */
+    /** Lit un entier entre min et max ; repose la question tant que la saisie est invalide. */
     int lireChoix(int min, int max);
 
-    /**
-     * @param question question posée
-     * @return le texte saisi, sans espaces autour (chaîne vide possible)
-     */
+    /** Affiche un menu et lit le choix (0 pour l'option 0). */
+    default int choisir(String titre, List<String> options, String optionZero) {
+        afficherMenu(titre, options, optionZero);
+        return lireChoix(0, options.size());
+    }
+
+    /** Lit un texte, sans espaces autour (chaîne vide possible). */
     String lireTexte(String question);
 
-    /**
-     * @param question question posée
-     * @return le mot de passe saisi (masqué si la console le permet)
-     */
+    /** Lit un mot de passe (masqué si la console le permet). */
     String lireMotDePasse(String question);
 
-    /**
-     * Lit un nombre entre min et max ; repose la question tant que la saisie est invalide.
-     *
-     * @param question question posée
-     * @param min      plus petite valeur acceptée
-     * @param max      plus grande valeur acceptée
-     * @return le nombre saisi
-     */
+    /** Lit un nombre entre min et max ; repose la question tant que la saisie est invalide. */
     double lireNombre(String question, double min, double max);
 
-    /**
-     * @param question question fermée
-     * @return vrai si l'utilisateur répond oui
-     */
+    /** Pose une question fermée ; vrai si l'utilisateur répond oui. */
     boolean confirmer(String question);
 
-    /**
-     * Affiche un tableau.
-     *
-     * @param entetes titres des colonnes
-     * @param lignes  contenu, une ligne par tableau de chaînes
-     */
+    /** Affiche un tableau : titres des colonnes, puis une ligne par tableau de chaînes. */
     void afficherTableau(String[] entetes, List<String[]> lignes);
 
-    /**
-     * Affiche les étapes d'un itinéraire ou d'un parcours, puis ses totaux.
-     *
-     * @param titre      titre du résultat
-     * @param chemin     itinéraire ou parcours
-     * @param niveau     niveau du skieur (durée de chaque étape)
-     * @param parametres paramètres de durée
-     */
+    /** Affiche les étapes d'un itinéraire ou d'un parcours, puis ses totaux, pour un skieur de ce niveau. */
     void afficherChemin(String titre, Chemin chemin, NiveauSkieur niveau, ParametresDuree parametres);
 }

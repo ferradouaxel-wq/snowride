@@ -13,8 +13,8 @@ import java.util.Map;
 public class ChargeurComptes {
 
     /**
-     * @param fichier chemin du fichier
-     * @return les comptes, rangés par identifiant
+     * Charge les comptes, rangés par identifiant.
+     *
      * @throws IOException              si le fichier est introuvable ou illisible
      * @throws FichierInvalideException si une ligne est fausse
      */
@@ -23,10 +23,11 @@ public class ChargeurComptes {
         List<String> erreurs = new ArrayList<>();
         for (Lecture.Ligne l : Lecture.lignes(fichier)) {
             String[] c = l.champs();
-            if (!l.type().equals("GESTIONNAIRE")) erreurs.add("ligne " + l.numero() + " : type de ligne inconnu « " + l.type() + " »");
-            else if (c.length != 3) erreurs.add("ligne " + l.numero() + " : GESTIONNAIRE attend 3 champs");
-            else if (!c[2].matches("[0-9a-fA-F]{64}")) erreurs.add("ligne " + l.numero() + " : empreinte SHA-256 invalide");
-            else if (comptes.containsKey(c[1])) erreurs.add("ligne " + l.numero() + " : compte « " + c[1] + " » déjà défini");
+            String debut = "ligne " + l.numero() + " : ";
+            if (!l.type().equals("GESTIONNAIRE")) erreurs.add(debut + "type de ligne inconnu « " + l.type() + " »");
+            else if (c.length != 3) erreurs.add(debut + "GESTIONNAIRE attend 3 champs");
+            else if (!c[2].matches("[0-9a-fA-F]{64}")) erreurs.add(debut + "empreinte SHA-256 invalide");
+            else if (comptes.containsKey(c[1])) erreurs.add(debut + "compte « " + c[1] + " » déjà défini");
             else comptes.put(c[1], new Gestionnaire(c[1], c[2]));
         }
         if (!erreurs.isEmpty()) throw new FichierInvalideException("comptes refusés", erreurs);

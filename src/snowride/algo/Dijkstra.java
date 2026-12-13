@@ -1,13 +1,6 @@
 package snowride.algo;
 
-import snowride.modele.Critere;
-import snowride.modele.Graphe;
-import snowride.modele.Itineraire;
-import snowride.modele.Liaison;
-import snowride.modele.NiveauSkieur;
-import snowride.modele.ParametresDuree;
-import snowride.modele.Point;
-import snowride.modele.Remontee;
+import snowride.modele.*;
 
 import java.util.Arrays;
 import java.util.LinkedList;
@@ -30,11 +23,7 @@ public class Dijkstra {
     private final ParametresDuree parametres;
     private final NiveauSkieur niveau;
 
-    /**
-     * @param g          graphe du domaine
-     * @param parametres paramètres de durée
-     * @param niveau     niveau du skieur
-     */
+    /** Crée une recherche dans le graphe g, pour un skieur de ce niveau. */
     public Dijkstra(Graphe g, ParametresDuree parametres, NiveauSkieur niveau) {
         this.g = g;
         this.parametres = parametres;
@@ -59,19 +48,16 @@ public class Dijkstra {
             Arrays.fill(duree, Double.POSITIVE_INFINITY);
         }
 
-        /** @return la durée du meilleur chemin vers p (infinie si p n'est pas atteint) */
+        /** Durée du meilleur chemin vers p (infinie si p n'est pas atteint). */
         public double duree(Point p) { return duree[p.getIndice()]; }
 
-        /** @return vrai si p est atteint */
+        /** Vrai si p est atteint. */
         public boolean atteint(Point p) { return duree[p.getIndice()] < Double.POSITIVE_INFINITY; }
 
-        /** @return le premier point cible sorti du tas (recherche avec arrêt), ou null */
+        /** Premier point cible sorti du tas (recherche avec arrêt), ou null. */
         public Point getAtteint() { return atteint; }
 
-        /**
-         * @param p point d'arrivée
-         * @return l'itinéraire vers p, ou null si p n'est pas atteint
-         */
+        /** Itinéraire vers p, ou null si p n'est pas atteint. */
         public Itineraire itineraire(Point p) {
             if (!atteint(p)) return null;
             LinkedList<Liaison> l = new LinkedList<>();
@@ -81,9 +67,11 @@ public class Dijkstra {
         }
     }
 
+    /** Point en attente dans le tas, avec sa valeur au moment de l'ajout. */
     private record Entree(double cle, double duree, int sommet) { }
 
-    private double cle(Liaison l, Critere c, double d) {
+    /** Coût d'une liaison de durée d pour le critère c. */
+    private static double cle(Liaison l, Critere c, double d) {
         return switch (c) {
             case DUREE -> d;
             case REMONTEES -> l instanceof Remontee ? 1 : 0;
@@ -91,20 +79,15 @@ public class Dijkstra {
         };
     }
 
+    /** Compare (critère, durée) : la durée départage les critères égaux. */
     private static int comparer(double c1, double d1, double c2, double d2) {
         if (Math.abs(c1 - c2) > EPS) return Double.compare(c1, c2);
-        if (Math.abs(d1 - d2) > EPS) return Double.compare(d1, d2);
-        return 0;
+        return Math.abs(d1 - d2) > EPS ? Double.compare(d1, d2) : 0;
     }
 
     /**
-     * Calcule l'arborescence des plus courts chemins depuis s.
-     *
-     * @param s      point de départ
-     * @param filtre graphe partiel utilisé
-     * @param c      critère optimisé (à égalité, la durée départage)
-     * @param arret  arrêt dès qu'un point qui vérifie ce test sort du tas (null : pas d'arrêt)
-     * @return l'arborescence obtenue
+     * Arborescence des plus courts chemins depuis s dans le graphe partiel du filtre, pour le critère c (à égalité, la
+     * durée départage). S'arrête dès qu'un point qui vérifie « arret » sort du tas (null : pas d'arrêt).
      */
     public Arbre depuis(Point s, FiltreLiaison filtre, Critere c, Predicate<Point> arret) {
         Arbre a = new Arbre(s);
@@ -134,39 +117,20 @@ public class Dijkstra {
         return a;
     }
 
-    /**
-     * P1 / P2 : meilleur itinéraire de s à t.
-     *
-     * @param s      départ
-     * @param t      arrivée
-     * @param filtre graphe partiel (G_ouv ou G_c)
-     * @param c      critère
-     * @return l'itinéraire, ou null s'il n'en existe aucun
-     */
+    /** P1 / P2 : meilleur itinéraire de s à t selon le critère c, ou null s'il n'en existe aucun. */
     public Itineraire plusCourtChemin(Point s, Point t, FiltreLiaison filtre, Critere c) {
         return depuis(s, filtre, c, p -> p == t).itineraire(t);
     }
 
-    /**
-     * P5 : itinéraire le plus rapide vers le point le plus proche qui vérifie un test (Dijkstra multi-cibles).
-     *
-     * @param s      départ
-     * @param cible  test des points recherchés (par exemple : porte un poste de secours ouvert)
-     * @param filtre graphe partiel
-     * @return l'itinéraire vers la cible la plus proche, ou null si aucune n'est accessible
-     */
+    /** P5 : itinéraire le plus rapide vers le point le plus proche qui vérifie le test « cible », ou null (Dijkstra multi-cibles). */
     public Itineraire plusProche(Point s, Predicate<Point> cible, FiltreLiaison filtre) {
         Arbre a = depuis(s, filtre, Critere.DUREE, cible);
         return a.getAtteint() == null ? null : a.itineraire(a.getAtteint());
     }
 
     /**
-     * Durée du plus court chemin de chaque point vers t (Dijkstra sur les prédécesseurs, sans construire
-     * le graphe inverse). Sert à élaguer la recherche de parcours de glisse.
-     *
-     * @param t      point d'arrivée
-     * @param filtre graphe partiel
-     * @return tableau indexé par l'indice des points (infini si t est inaccessible depuis ce point)
+     * Durée du plus court chemin de chaque point vers t (infinie si t est inaccessible) : Dijkstra sur les prédécesseurs,
+     * sans construire le graphe inverse. Sert à élaguer la recherche de parcours de glisse.
      */
     public double[] dureesVers(Point t, FiltreLiaison filtre) {
         double[] d = new double[g.nbSommets()];
